@@ -6,19 +6,22 @@ The original prompt, Pi agent, browser history and dependency locks come from `l
 
 ## Protocol
 
-Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The five arms use the following weights.
+Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The four comparisons use the same MTP decoder with and without its matching NVFP4 refresh prefiller.
 
 | Arm | Decoder | Prefiller |
 |---|---|---|
-| odp | GSQ-RCO IQ2_XS with MTP | Trained NVFP4 refresh for the same IQ2_XS, 200 updates |
-| decoder | Same GSQ-RCO IQ2_XS with MTP | None |
+| decoder | GSQ-RCO IQ2_XS with MTP | None |
+| odp | GSQ-RCO IQ2_XS with MTP | IQ2_XS refresh |
 | iq2_s | GSQ-RCO IQ2_S with MTP | None |
+| odp_iq2_s | GSQ-RCO IQ2_S with MTP | IQ2_S refresh |
 | iq3_xxs | GSQ-RCO IQ3_XXS with MTP | None |
+| odp_iq3_xxs | GSQ-RCO IQ3_XXS with MTP | IQ3_XXS refresh |
 | iq3_s | GSQ-RCO IQ3_S with MTP | None |
+| odp_iq3_s | GSQ-RCO IQ3_S with MTP | IQ3_S refresh |
 
 Every arm uses the original BF16 multimodal projector, native speculative decoding with two probabilistically sampled draft tokens, seed 20261024, temperature 1, top_p 0.95, top_k 20, min_p 0, repeat penalty 1 and presence penalty 0. A two-turn synthetic image and coding probe compared lengths 1, 2 and 3. Length 2 gave the lowest combined decode time on both IQ2_XS arms. The MTP decoder adds 15 prediction-head tensors. Its 851 original tensors matched the training decoder byte for byte.
 
-All arms use one slot, flash attention, prompt caching, no context shifting, `-cram 0` and `-b 8192 -ub 8192`. The paired arm uses `--prefiller-carve-out`. All arms use `-ctxcp 1` to retain the latest recurrent checkpoint. On this server revision it normally sits four tokens before the end of the last prompt. The prefiller must rewind to the previous prompt boundary before refreshing the latest reply. Disabling checkpoints forces Qwen to recompute the full history on follow-up calls. This compares serving configurations. A full history refresh can cost several uploads per turn. Record the observed cache hits, processed tokens and generated lengths with any time difference. The default sweep checks that all decoder layers are on the GPU. BF16 is available separately via `--arms bf16` with automatic CPU/GPU placement. It does not fit entirely on the 32 GB card.
+All arms use one slot, flash attention, prompt caching, no context shifting, `-cram 0` and `-b 8192 -ub 8192`. Each paired arm uses `--prefiller-carve-out`. All arms use `-ctxcp 1` to retain the latest recurrent checkpoint. On this server revision it normally sits four tokens before the end of the last prompt. The prefiller must rewind to the previous prompt boundary before refreshing the latest reply. Disabling checkpoints forces Qwen to recompute the full history on follow-up calls. This compares serving configurations. A full history refresh can cost several uploads per turn. Record the observed cache hits, processed tokens and generated lengths with any time difference. The default sweep checks that all decoder layers are on the GPU. BF16 is available separately via `--arms bf16` with automatic CPU/GPU placement. It does not fit entirely on the 32 GB card.
 
 The hard limit is **132,000 full-context tokens per trial**. Before each call the gateway uses llama.cpp's `/v1/chat/completions/input_tokens` on the actual template, reasoning, tools and images. It limits generation to the lesser of 32,768 and the remaining space. Per-response truncation triggers a continuation with the same history. Each completed call is checked against server usage. Prompt totals are never added to previous prompt totals to set the budget. The server allocates 132,096 positions for alignment. The trial has no wall-time deadline, no compaction and no automatic restart. Browser operation timeouts surface as diagnostics for the agent.
 
@@ -39,15 +42,15 @@ npm ci --ignore-scripts --no-audit --no-fund
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers"
 python -m playwright install --only-shell chromium
 python check.py
-python -m unittest -q test_budget
+python -m unittest -q
 ```
 
 The check uses scripted tool calls and real Chromium without a model. Run it before launching any trial in this checkout because both use the same agent workspace link.
 
-Place the following files in `$ROOT/weights`. The launcher verifies exact SHA-256 values in `run.py` before using each model.
+Place the following files in `$ROOT/weights`. The launcher verifies SHA-256 values from `run.py` or the training export receipt before using each model.
 
 - `Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf`, `Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf`, `Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf`, and `Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf` from [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90).
-- `Qwen3.8-27B-ODP-IQ2_XS.gguf` from the last training stage at `3/checkpoints/prefill-gguf`. This is a separate trained artifact.
+- `Qwen3.8-27B-ODP-<FORMAT>.gguf` from the matching final export at `3/checkpoints/prefill-gguf`. Each prefiller uses four refresh rounds of 50 updates. The embedding, head and recurrent weights come from the corresponding quantized decoder and stay frozen. Norms and projections train separately.
 - `chat_template.jinja`, the BF16 projector and optional standalone BF16 model from [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0). Convert the full local Hugging Face snapshot with llama.cpp's converter dependencies installed. Keep the MTP tensors.
 
 ```sh
@@ -67,7 +70,13 @@ tail -f ../../runs/pagoda-mtp2-ctx1/queue.log
 python report.py ../../runs/pagoda-mtp2-ctx1 --audit --export
 ```
 
-For only the IQ2_S decoder without a prefiller, run `bash launch.sh ../../runs/pagoda-mtp2-ctx1-iq2s --arms iq2_s` in a separate session from the same directory. It uses the same three reasoning efforts, MTP and checkpoint settings as the full sweep.
+The default queue runs the IQ2_XS pair and the three remaining decoder controls. For only the IQ2_S decoder without a prefiller, run `bash launch.sh ../../runs/pagoda-mtp2-ctx1-iq2s --arms iq2_s` in a separate session from the same directory. It uses the same three reasoning efforts, MTP and checkpoint settings as the full sweep.
+
+Run each new prefiller in a separate queue. Provide the SHA-256 from the verified training export. The launcher checks the transferred file and records its digest in the queue manifest. Substitute `odp_iq3_xxs` or `odp_iq3_s` with its corresponding digest and output directory for the other pairs.
+
+```sh
+bash launch.sh ../../runs/pagoda-mtp2-ctx1-odp_iq2_s --arms odp_iq2_s --prefiller-sha256 "$DIGEST"
+```
 
 For calibration use `python probe.py "$ROOT" "$ROOT/runs/pilot" odp-1 odp-2 odp-3 decoder-1 decoder-2 decoder-3`. Run calibration and the sweep separately.
 
@@ -87,6 +96,8 @@ From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2-
 ## Public results
 
 Run `python evals/pagoda/export.py runs/pagoda-mtp2-ctx1 results/pagoda-mtp2-ctx1` from the repository root in the Pagoda environment. It audits completed trials, writes summary, per-turn and paired CSVs and encodes a silent MP4 from each recorded browser history. The last captured PNG is available separately. A blank capture or a browser error is part of the result. The exporter never executes generated HTML.
+
+Append `--include runs/pagoda-mtp2-ctx1-odp_iq2_s` for each additional queue in the comparison. The exporter checks the model hashes, inference build, template, agent, prompt, seed and limits across queues and rejects duplicate trials. The paired CSV reports the difference between each NVFP4 trajectory and its own control at the same reasoning effort.
 
 Each frame plays for half a second. The strip below the unmodified browser viewport shows actual elapsed task time, turn, context after that response and source revision. The replay compresses gaps between revisions. Use the CSV wall times for performance comparisons. Keep the raw run directory private. To link exported files in the progress table, pass `--artifacts results/pagoda-mtp2-ctx1 --readme README.md` to the monitor from the repository root.
 

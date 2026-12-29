@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+from itertools import product
 from pathlib import Path
 import re
 import shutil
@@ -11,8 +12,9 @@ from tempfile import TemporaryDirectory
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
-from monitor import DONE, LABELS
-from report import lines, report, write_csv
+from arms import EFFORTS, LABELS
+from monitor import DONE
+from report import lines, pair_rows, report, write_csv
 
 
 def render(run, destination):
@@ -91,14 +93,38 @@ def render(run, destination):
     return len(frames)
 
 
-def export(root, destination):
-    queue = json.loads((root / "queue.json").read_text())
-    for arm, effort in queue["queue"]:
-        if arm not in LABELS or effort not in ("low", "medium", "xhigh"):
-            raise ValueError("unexpected trial name")
+def check_queues(roots):
+    baseline, weights, trials = None, {}, set()
+    for root in roots:
+        queue = json.loads((root / "queue.json").read_text())
+        for arm, effort in queue["queue"]:
+            if arm not in LABELS or effort not in EFFORTS:
+                raise ValueError("unexpected trial name")
+            if (arm, effort) in trials:
+                raise ValueError(f"duplicate trial: {arm}-{effort}")
+            trials.add((arm, effort))
+        for name, digest in queue["weights"].items():
+            if weights.setdefault(name, digest) != digest:
+                raise ValueError(f"weight changed between queues: {name}")
+        # The launcher gained new arm names between queues.
+        files = {
+            k: v
+            for k, v in queue["files"].items()
+            if k not in ("server.py", "run.py", "arms.py")
+        }
+        settings = (
+            files,
+            *(queue[k] for k in ("source", "seed", "budget", "draft", "prompt_sha256")),
+        )
+        if baseline is not None and settings != baseline:
+            raise ValueError(f"{root}: incompatible run configuration")
+        baseline = settings
+
+
+def export_queue(root, destination):
     rows = report(root, audit=True, export=True)
     if not rows:
-        return
+        return [], []
     destination.mkdir(parents=True, exist_ok=True)
     for row in rows:
         run = root / row["trial"]
@@ -116,7 +142,6 @@ def export(root, destination):
             preview = destination / f"{run.name}.png"
             shutil.copyfile(run / last, preview)
             row["preview"] = preview.name
-    write_csv(destination / "summary.csv", rows)
     # Keep a fixed schema. New private log fields must stay private by default.
     keys = (
         "trial turn images prompt new_input generated used max_tokens finish count_s request_s model_s "
@@ -131,14 +156,43 @@ def export(root, destination):
         for t in turns
     ):
         raise ValueError("unexpected finish reason")
+    return rows, turns
+
+
+def export(root, destination, include=()):
+    roots = [root, *include]
+    check_queues(roots)
+    rows, turns = [], []
+    for path in roots:
+        summary, details = export_queue(path, destination)
+        rows.extend(summary)
+        turns.extend(details)
+    if not rows:
+        return
+    order = {
+        f"{arm}-{effort}": i for i, (arm, effort) in enumerate(product(LABELS, EFFORTS))
+    }
+    rows.sort(key=lambda r: order[r["trial"]])
+    turns.sort(key=lambda r: order[r["trial"]])
+    write_csv(destination / "summary.csv", rows)
     write_csv(destination / "turns.csv", turns)
-    if (root / "pairs.csv").exists():
-        shutil.copyfile(root / "pairs.csv", destination / "pairs.csv")
+    pairs = pair_rows(rows)
+    if pairs:
+        write_csv(destination / "pairs.csv", pairs)
+    else:
+        (destination / "pairs.csv").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("destination", type=Path)
+    p.add_argument(
+        "--include",
+        type=Path,
+        action="append",
+        default=[],
+        help="Additional compatible queue",
+    )
     args = p.parse_args()
-    export(args.root, args.destination)
+    export(args.root, args.destination, args.include)

@@ -7,27 +7,23 @@ import fcntl
 import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import time
 import traceback
 
 from aiohttp import web
+from arms import BF16, DECODERS, EFFORTS, MODEL, PREFILLERS
 from history import CanvasHistory
 from server import (
     ARMS,
     BUDGET,
-    EFFORTS,
-    MODEL,
     OUTPUT,
     SEED,
     serve,
     write,
-    DECODER,
-    DECODERS,
     PROJECTOR,
-    BF16,
-    PREFILLER,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -38,8 +34,8 @@ WEIGHTS = {
     DECODERS["iq3_xxs"]: "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
     DECODERS["iq3_s"]: "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
     BF16: "31305c3e415f24c963a230216d908c4a2d447ddda2e7e7e450cfd778a5598720",
-    DECODER: "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
-    PREFILLER: "729c68843844ec8491bc024c6d8e32412043ad7bb724bab84de1753a0603f192",
+    DECODERS["decoder"]: "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
+    PREFILLERS["odp"]: "729c68843844ec8491bc024c6d8e32412043ad7bb724bab84de1753a0603f192",
     PROJECTOR: "0606ec9a68f3cd605e426c6c918496f983c2ad299efc9c0c60124fd288596b89",
 }
 
@@ -388,16 +384,29 @@ async def run_one(root, run, arm, effort, draft):
     print(run.name, summary["status"], round(elapsed, 2), flush=True)
 
 
+def model_files(arm):
+    return [PROJECTOR, DECODERS[arm]] + ([PREFILLERS[arm]] if arm in PREFILLERS else [])
+
+
+def weight_hashes(arms, prefiller_sha256):
+    models = {name for arm in arms for name in model_files(arm)}
+    missing = models.difference(WEIGHTS)
+    if not missing and prefiller_sha256 is None:
+        return {name: WEIGHTS[name] for name in sorted(models)}
+    if len(missing) != 1 or not missing.issubset(PREFILLERS.values()):
+        raise ValueError("specify one unpinned prefiller per queue with --prefiller-sha256")
+    if not re.fullmatch("[a-f0-9]{64}", prefiller_sha256 or ""):
+        raise ValueError("supply the export digest with --prefiller-sha256")
+    return {name: WEIGHTS.get(name, prefiller_sha256) for name in sorted(models)}
+
+
 async def main(args):
     out, root = args.out.resolve(), args.root.resolve()
     out.mkdir(parents=True, exist_ok=True)
     queue = [(a, e) for a in args.arms for e in args.efforts]
-    models = {PROJECTOR, *(DECODERS[arm] for arm in args.arms)}
-    if "odp" in args.arms:
-        models.add(PREFILLER)
     config = dict(
         queue=queue,
-        weights={name: WEIGHTS[name] for name in sorted(models)},
+        weights=weight_hashes(args.arms, args.prefiller_sha256),
         prompt_sha256=sha(PROMPT),
         draft=args.draft,
         budget=BUDGET,
@@ -415,6 +424,7 @@ async def main(args):
                 *[
                     HERE / f
                     for f in (
+                        "arms.py",
                         "server.py",
                         "history.py",
                         "isolate.py",
@@ -438,10 +448,10 @@ async def main(args):
             continue
         if run.exists():
             run.rename(run.with_name(run.name + f".partial-{time.time_ns()}"))
-        for name in [PROJECTOR, DECODERS[arm]] + ([PREFILLER] if arm == "odp" else []):
+        for name in model_files(arm):
             if name not in verified:
                 digest = sha(root / "weights" / name)
-                if digest != WEIGHTS[name]:
+                if digest != config["weights"][name]:
                     raise RuntimeError(f"weight digest mismatch: {name}")
                 verified[name] = digest
                 event(out / "verified.jsonl", name=name, sha256=digest)
@@ -459,6 +469,7 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=HERE.parents[1])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--arms", nargs="+", choices=tuple(DECODERS), default=ARMS)
+    p.add_argument("--prefiller-sha256", help="SHA-256 of one newly trained prefiller GGUF")
     p.add_argument("--efforts", nargs="+", choices=EFFORTS, default=EFFORTS)
     p.add_argument("--draft", type=int, default=2)
     (HERE / ".cache").mkdir(exist_ok=True)

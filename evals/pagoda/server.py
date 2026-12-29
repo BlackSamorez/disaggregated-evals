@@ -11,24 +11,13 @@ from pathlib import Path
 
 import aiohttp
 
-MODEL = "Qwen3.8-27B"
-DECODER = MODEL + "-GSQ-RCO-IQ2_XS-mtp.gguf"
-PREFILLER = MODEL + "-ODP-IQ2_XS.gguf"
-BF16 = MODEL + "-BF16-mtp.gguf"
+from arms import DECODERS, MODEL, PREFILLERS
+
 PROJECTOR = "mmproj-" + MODEL + "-BF16.gguf"
 BUDGET = 132000
 CONTEXT = 132096  # round up to the KV allocation boundary
 OUTPUT = 32768
 SEED = 20261024
-EFFORTS = ("low", "medium", "xhigh")
-DECODERS = {
-    "odp": DECODER,
-    "decoder": DECODER,
-    "iq2_s": MODEL + "-GSQ-RCO-IQ2_S-mtp.gguf",
-    "iq3_xxs": MODEL + "-GSQ-RCO-IQ3_XXS-mtp.gguf",
-    "iq3_s": MODEL + "-GSQ-RCO-IQ3_S-mtp.gguf",
-    "bf16": BF16,
-}
 ARMS = ("odp", "decoder", "iq2_s", "iq3_xxs", "iq3_s")
 
 
@@ -100,8 +89,8 @@ def command(root, arm, effort, draft, port):
     ]
     if arm != "bf16":
         cmd += ["-ngl", "all"]
-    if arm == "odp":
-        cmd += ["--prefiller", weights / PREFILLER, "--prefiller-carve-out"]
+    if arm in PREFILLERS:
+        cmd += ["--prefiller", weights / PREFILLERS[arm], "--prefiller-carve-out"]
     if draft:
         cmd += [
             "--spec-type",

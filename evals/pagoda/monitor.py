@@ -6,22 +6,12 @@ import json
 from pathlib import Path
 import time
 
+from arms import COMPARISONS, EFFORTS, LABELS
 from report import lines, tool_seconds
 
 START = "<!-- pagoda:start -->"
 END = "<!-- pagoda:end -->"
 DONE = {"finished", "budget_exhausted"}
-LABELS = {
-    "odp": "IQ2_XS + NVFP4",
-    "decoder": "IQ2_XS",
-    "odp_iq2_s": "IQ2_S + NVFP4",
-    "iq2_s": "IQ2_S",
-    "odp_iq3_xxs": "IQ3_XXS + NVFP4",
-    "iq3_xxs": "IQ3_XXS",
-    "odp_iq3_s": "IQ3_S + NVFP4",
-    "iq3_s": "IQ3_S",
-    "bf16": "BF16",
-}
 
 
 def snapshot(run, budget, now):
@@ -89,15 +79,6 @@ def progress(root, arms=None):
     return dict(
         timestamp=now, budget=budget, completed=completed, total=len(rows), trials=rows
     )
-
-
-EFFORTS = ("low", "medium", "xhigh")
-COMPARISONS = (
-    ("decoder", "odp"),
-    ("iq2_s", "odp_iq2_s"),
-    ("iq3_xxs", "odp_iq3_xxs"),
-    ("iq3_s", "odp_iq3_s"),
-)
 
 
 def collage(rows, artifacts):

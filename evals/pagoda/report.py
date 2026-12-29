@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 from statistics import median
 
+from arms import COMPARISONS, DECODERS, EFFORTS, LABELS, PREFILLERS
+
 
 def lines(path):
     if path.exists():
@@ -72,7 +74,7 @@ def verify(run, result, turns, queue):
         if not condition:
             raise ValueError(f"{run.name}: {message}")
 
-    from server import DECODERS, PREFILLER, PROJECTOR
+    from server import PROJECTOR
 
     cmd = json.loads((run / "command.json").read_text())
     props = json.loads((run / "props.json").read_text())
@@ -88,10 +90,12 @@ def verify(run, result, turns, queue):
     )
     require(Path(cmd[cmd.index("--mmproj") + 1]).name == PROJECTOR, "projector mismatch")
     weights = [model, PROJECTOR]
-    if result["arm"] == "odp":
-        require(Path(cmd[cmd.index("--prefiller") + 1]).name == PREFILLER, "prefiller mismatch")
-        require("--prefiller-carve-out" in cmd, "ODP configuration")
-        weights.append(PREFILLER)
+    prefiller = PREFILLERS.get(result["arm"])
+    require(("--prefiller" in cmd) == bool(prefiller), "incorrect prefiller flag")
+    require(("--prefiller-carve-out" in cmd) == bool(prefiller), "incorrect carve-out flag")
+    if prefiller:
+        require(Path(cmd[cmd.index("--prefiller") + 1]).name == prefiller, "prefiller mismatch")
+        weights.append(prefiller)
     verified = {r["name"]: r["sha256"] for r in lines(run.parent / "verified.jsonl")}
     require(all(verified.get(w) == queue["weights"][w] for w in weights), "unverified weights")
     if result["arm"] != "bf16":
@@ -100,7 +104,6 @@ def verify(run, result, turns, queue):
         )
         require(gpu and gpu[1] == gpu[2], "partial decoder GPU offload")
     require(cmd[cmd.index("--reasoning-effort") + 1] == result["effort"], "server effort mismatch")
-    require(("--prefiller" in cmd) == (result["arm"] == "odp"), "incorrect prefiller flag")
     require(cmd[cmd.index("-ctxcp") + 1] == "1", "expected one recurrent checkpoint")
     require(len(turns) == result["calls"], "missing turns")
     if len(turns) > 1:
@@ -208,6 +211,38 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def pair_rows(rows):
+    """Compare audited summaries within each decoder format and reasoning effort."""
+    by_name = {r["trial"]: r for r in rows}
+    pairs = []
+    for control, paired in COMPARISONS:
+        for effort in EFFORTS:
+            a = by_name.get(f"{paired}-{effort}")
+            b = by_name.get(f"{control}-{effort}")
+            if not a or not b:
+                continue
+
+            def delta(key, cast=float):
+                return cast(a[key]) - cast(b[key])
+
+            pairs.append(
+                dict(
+                    decoder=LABELS[control],
+                    effort=effort,
+                    task_delta_s=delta("task_s"),
+                    task_ratio=float(a["task_s"]) / float(b["task_s"]),
+                    prefill_delta_s=delta("prefill_s"),
+                    decode_delta_s=delta("decode_s"),
+                    tool_delta_s=delta("tool_s")
+                    if all(r["tool_s"] not in (None, "") for r in (a, b))
+                    else None,
+                    generated_delta=delta("generated", int),
+                    processed_delta=delta("processed", int),
+                )
+            )
+    return pairs
+
+
 def report(root, audit=False, export=False):
     queue = json.loads((root / "queue.json").read_text())
     rows, details = [], []
@@ -261,25 +296,10 @@ def report(root, audit=False, export=False):
                     },
                 )
             )
-    by_name = {r["trial"]: r for r in rows}
-    pairs = []
-    for arm, effort in queue["queue"]:
-        if arm != "odp" or "decoder-" + effort not in by_name or "odp-" + effort not in by_name:
-            continue
-        a, b = by_name["odp-" + effort], by_name["decoder-" + effort]
-        pair = dict(
-            effort=effort,
-            task_delta_s=a["task_s"] - b["task_s"],
-            task_ratio=a["task_s"] / b["task_s"],
-            prefill_delta_s=a["prefill_s"] - b["prefill_s"],
-            decode_delta_s=a["decode_s"] - b["decode_s"],
-            tool_delta_s=a["tool_s"] - b["tool_s"] if None not in (a["tool_s"], b["tool_s"]) else None,
-            generated_delta=a["generated"] - b["generated"],
-            processed_delta=a["processed"] - b["processed"],
-        )
-        pairs.append(pair)
+    pairs = pair_rows(rows)
+    for pair in pairs:
         print(
-            f"{effort}: ODP / decoder wall time {pair['task_ratio']:.3f}, prompt delta {pair['prefill_delta_s']:+.1f}s, generated delta {pair['generated_delta']:+d}"
+            f"{pair['decoder']} {pair['effort']}: ODP / decoder wall time {pair['task_ratio']:.3f}, prompt delta {pair['prefill_delta_s']:+.1f}s, generated delta {pair['generated_delta']:+d}"
         )
     if export and rows:
         write_csv(root / "summary.csv", rows)
