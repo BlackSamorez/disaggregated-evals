@@ -1,11 +1,13 @@
 """Progress uses confirmed prompt counts and never accumulates overlapping history."""
 
+import gzip
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from monitor import markdown, progress, update
+from report import omitted_turns
 
 
 class TestMonitor(unittest.TestCase):
@@ -100,6 +102,25 @@ class TestMonitor(unittest.TestCase):
         text = markdown(data, self.root).split("### Final browser captures")[1]
         self.assertEqual(text.count("odp-low.png"), 2)
         self.assertNotIn("decoder-low.png", text)
+
+    def test_reasoning_only_replies(self):
+        (self.run / "pi").mkdir()
+        (self.run / "turns").mkdir()
+        with (self.run / "pi/agent.jsonl").open("w") as f:
+            for body in ("first", "second"):
+                msg = dict(
+                    role="assistant", content=[dict(type="thinking", thinking=body)]
+                )
+                print(
+                    json.dumps(dict(event=dict(type="message_end", message=msg))),
+                    file=f,
+                )
+        for i, body in [(2, "first"), (3, "first")]:
+            with gzip.open(self.run / "turns" / f"{i:04d}.request.json.gz", "wt") as f:
+                json.dump(
+                    dict(messages=[dict(role="assistant", reasoning_content=body)]), f
+                )
+        self.assertEqual(omitted_turns(self.run, [1, 2, 3]), {2})
 
     def test_failure(self):
         (self.run / "failure.txt").write_text("private error")

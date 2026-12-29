@@ -120,7 +120,7 @@ def export(root, destination):
     # Keep a fixed schema. New private log fields must stay private by default.
     keys = (
         "trial turn images prompt new_input generated used max_tokens finish count_s request_s model_s "
-        "first_delta_s cache_n prompt_n prompt_ms predicted_n predicted_ms draft_n draft_n_accepted"
+        "first_delta_s omitted_from_next_request cache_n prompt_n prompt_ms predicted_n predicted_ms draft_n draft_n_accepted"
     ).split()
     with (root / "turns.csv").open() as f:
         turns = [{k: t[k] for k in keys} for t in csv.DictReader(f)]

@@ -43,6 +43,30 @@ def tool_seconds(run, now=None):
     return elapsed
 
 
+def omitted_turns(run, turns):
+    """Check reasoning-only Pi responses against the next serialized request."""
+    omitted = set()
+    index = 0
+    for item in lines(run / "pi/agent.jsonl"):
+        event = item["event"]
+        if event["type"] != "message_end" or event["message"]["role"] != "assistant":
+            continue
+        index += 1
+        if index >= len(turns):
+            break
+        parts = event["message"]["content"]
+        if not parts or any(p["type"] != "thinking" for p in parts):
+            continue
+        reasoning = "\n".join(p["thinking"] for p in parts)
+        with gzip.open(run / "turns" / f"{index + 1:04d}.request.json.gz", "rt") as f:
+            messages = json.load(f)["messages"]
+        if reasoning and not any(
+            m.get("reasoning_content") == reasoning for m in messages if m["role"] == "assistant"
+        ):
+            omitted.add(index)
+    return omitted
+
+
 def verify(run, result, turns, queue):
     def require(condition, message):
         if not condition:
@@ -204,6 +228,9 @@ def report(root, audit=False, export=False):
         verified = verify(run, data, turns, queue) if audit else None
         row = summary(run, data, turns)
         row["unique_images_verified"] = verified
+        omitted = omitted_turns(run, turns)
+        row["omitted_replies"] = len(omitted)
+        row["omitted_response_tokens"] = sum(t["generated"] for t in turns if t["turn"] in omitted)
         rows.append(row)
         print(
             f"{run.name:<17} {row['status']:<19} {len(turns):>6} {row['generated']:>10} {row['context']:>10} "
@@ -213,6 +240,7 @@ def report(root, audit=False, export=False):
             details.append(
                 dict(
                     trial=run.name,
+                    omitted_from_next_request=t["turn"] in omitted,
                     **{k: v for k, v in t.items() if k not in ("usage", "timings")},
                     **{
                         k: t["timings"].get(k, 0)
