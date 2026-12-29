@@ -1,0 +1,76 @@
+# Pagoda with llama.cpp
+
+Use one RTX 5090, one server process, one slot and one agent at a time. This is a visual coding task. A running page, the final screenshot and the cost of the agent trajectory are separate observations. There is no automatic visual quality score.
+
+The original prompt, Pi agent, browser history and dependency locks come from `llm-refill` revision `c37a1c3`, under `evals/pagoda`. The agent can read, write, edit, run bash and request real Chromium screenshots. It receives two mandatory screenshot review rounds after its initial attempt if the budget allows. A changed HTML file produces a new revision and up to six 1280x720 SwiftShader frames. Unchanged files reuse the last capture. The harness keeps browser errors and does not repair the HTML. The agent runs with a clean environment and Linux Landlock restrictions. The browser allows the local revision server and selected public library and font CDNs.
+
+## Protocol
+
+Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The three arms use the following weights.
+
+| Arm | Decoder | Prefiller |
+|---|---|---|
+| odp | GSQ-RCO IQ2_XS with MTP | Trained NVFP4 refresh for the same IQ2_XS, 200 updates |
+| decoder | Same GSQ-RCO IQ2_XS with MTP | None |
+| bf16 | Original BF16 with MTP, automatic CPU/GPU split | None |
+
+Every arm uses the original BF16 multimodal projector, native speculative decoding with two probabilistically sampled draft tokens, seed 20261024, temperature 1, top_p 0.95, top_k 20, min_p 0, repeat penalty 1 and presence penalty 0. A two-turn synthetic image and coding probe compared lengths 1, 2 and 3. Length 2 gave the lowest combined decode time on both quantized arms. The MTP decoder adds 15 prediction-head tensors. Its 851 original tensors matched the training decoder byte for byte.
+
+All arms use one slot, flash attention, prompt caching, no context shifting, `-cram 0` and `-b 8192 -ub 8192`. The paired arm uses `--prefiller-carve-out -ctxcp 0` to avoid extra transfers at recurrent checkpoints. The two unpaired arms keep the default checkpoints. This compares serving configurations. A full history refresh can cost several uploads per turn. Record the observed cache hits, processed tokens and generated lengths with any time difference. BF16 does not fit entirely on the 32 GB card.
+
+The hard limit is **132,000 full-context tokens per trial**. Before each call the gateway uses llama.cpp's `/v1/chat/completions/input_tokens` on the actual template, reasoning, tools and images. It limits generation to the lesser of 32,768 and the remaining space. Per-response truncation triggers a continuation with the same history. Each completed call is checked against server usage. Prompt totals are never added to previous prompt totals to set the budget. The server allocates 132,096 positions for alignment. The trial has no wall-time deadline, no compaction and no automatic restart. Browser operation timeouts surface as diagnostics for the agent.
+
+## Setup
+
+The run needs Linux with Landlock ABI 6 or newer, Python 3.12, uv, the CUDA-enabled llama.cpp ODP fork with multimodal support, and headless Chromium dependencies. Build from the selected checkout, in the commands below `$ROOT` points to this evaluation repository and `$LLAMA` to llama.cpp.
+
+```sh
+cmake -S "$LLAMA" -B "$ROOT/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real -DLLAMA_BUILD_UI=OFF
+cmake --build "$ROOT/build" --target llama-server -j 12
+git -C "$LLAMA" rev-parse HEAD > "$ROOT/source.commit"
+git -C "$LLAMA" diff --binary HEAD -- include src tools common > "$ROOT/multimodal.diff"
+cd "$ROOT/evals/pagoda"
+uv sync --frozen --no-dev
+export PATH="$PWD/.venv/bin:$PATH"
+npm ci --ignore-scripts --no-audit --no-fund
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers"
+python -m playwright install --only-shell chromium
+python check.py
+python -m unittest -q test_budget
+```
+
+The check uses scripted tool calls and real Chromium without a model. Run it before launching any trial in this checkout because both use the same agent workspace link.
+
+Place the following files in `$ROOT/weights`. The launcher verifies exact SHA-256 values in `run.py` before using each model.
+
+- `Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf` from [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90).
+- `Qwen3.8-27B-ODP-IQ2_XS.gguf` from the last training stage at `3/checkpoints/prefill-gguf`. This is a separate trained artifact.
+- `chat_template.jinja`, the BF16 model and its projector from [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0). Convert the full local Hugging Face snapshot with llama.cpp's converter dependencies installed. Keep the MTP tensors.
+
+```sh
+cp "$HF_SNAPSHOT/chat_template.jinja" "$ROOT/weights/"
+python "$LLAMA/convert_hf_to_gguf.py" "$HF_SNAPSHOT" --outtype bf16 --outfile "$ROOT/weights/Qwen3.8-27B-BF16-mtp.gguf"
+python "$LLAMA/convert_hf_to_gguf.py" "$HF_SNAPSHOT" --mmproj --outtype bf16 --outfile "$ROOT/weights/mmproj-Qwen3.8-27B-BF16.gguf"
+```
+
+## Run and inspect
+
+```sh
+cd "$ROOT/evals/pagoda"
+tmux new-session -d -s pagoda-odp -c "$PWD" 'bash launch.sh ../../runs/pagoda-mtp2'
+python report.py ../../runs/pagoda-mtp2
+tail -f ../../runs/pagoda-mtp2/queue.log
+python report.py ../../runs/pagoda-mtp2 --audit --export
+```
+
+For calibration use `python probe.py "$ROOT" "$ROOT/runs/pilot" odp-1 odp-2 odp-3 decoder-1 decoder-2 decoder-3`. Run calibration and the sweep separately.
+
+Re-running the same queue skips completed configurations. A failed trial is archived with a timestamp before a new attempt. Already completed turns of an interrupted trial are not replayed. Keep `queue.json`, `verified.jsonl`, the source revision, patch and build together. A changed experiment definition requires a new output directory.
+
+## Timing records
+
+- `task_s` is monotonic wall time from agent launch through the final review, including inference, counting, tools, rendering and client overhead. `load_s` measures server startup. `wall_s` includes startup, browser setup, task, final capture and shutdown.
+- `turns.jsonl` contains per-call elapsed time, the first nonempty reasoning, text or tool-call delta, token accounting and llama.cpp timings. `first_delta_s` starts at the generation request and excludes pre-counting. `model_s` covers the HTTP generation stream, including transport. The server's prompt and decode timers are separate observations. They overlap the HTTP wall clock.
+- Every trial keeps exact commands, server logs, props, compressed request JSON and time-stamped stream events, Pi messages, tool events, HTML revisions and real screenshots. Treat the raw artifacts as private, untrusted model output. `result.json` records timing totals and final browser diagnostics. A budget exit can leave an incomplete artifact.
+- `report.py --audit --export` checks completed requests, streams and artifacts and writes summary, turn and paired CSVs plus a static screenshot gallery. The paired wall-time ratio is ODP divided by decoder-only. The agents can take different trajectories. This ratio alone cannot isolate pure weight-transfer overhead.

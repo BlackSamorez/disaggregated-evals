@@ -1,0 +1,4 @@
+decoder,prefiller,run1_tps,run2_tps,run3_tps,median_tps
+IQ1_S,none,147.650,147.663,147.724,147.663
+IQ2_XXS,none,137.852,137.902,137.977,137.902
+IQ2_XXS,trained NVFP4,138.731,138.994,139.192,138.994

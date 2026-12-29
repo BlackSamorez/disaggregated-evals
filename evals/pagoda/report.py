@@ -1,0 +1,223 @@
+"""Read completed trials and in-flight turns without contacting the server."""
+
+import argparse
+import csv
+import gzip
+import hashlib
+import html
+import json
+from pathlib import Path
+import re
+from statistics import median
+
+
+def lines(path):
+    if path.exists():
+        with path.open() as f:
+            for line in f:
+                if line.endswith("\n"):
+                    yield json.loads(line)
+
+
+def verify(run, result, turns, queue):
+    def require(condition, message):
+        if not condition:
+            raise ValueError(f"{run.name}: {message}")
+
+    cmd = json.loads((run / "command.json").read_text())
+    require(cmd[cmd.index("--reasoning-effort") + 1] == result["effort"], "server effort mismatch")
+    require(("--prefiller" in cmd) == (result["arm"] == "odp"), "incorrect prefiller flag")
+    require(len(turns) == result["calls"], "missing turns")
+    require(result["context_used"] == turns[-1]["used"], "context count mismatch")
+    require(result["generated"] == sum(t["generated"] for t in turns), "generation count mismatch")
+    require(result["status"] == "budget_exhausted" or result["reviews"] == 2, "missing reviews")
+    if queue["draft"]:
+        require("draft-mtp" in cmd and result["draft_tokens"] > 0, "inactive MTP")
+    checked = set()
+    for i, t in enumerate(turns, 1):
+        usage, tm = t["usage"], t["timings"]
+        require(t["turn"] == i, "turn order")
+        require(usage["total_tokens"] == t["used"] <= queue["budget"], "context limit")
+        require(t["generated"] == usage["completion_tokens"] == tm["predicted_n"], "output count")
+        require(usage["prompt_tokens"] == tm["cache_n"] + tm["prompt_n"], "prompt count")
+        require(t["generated"] <= t["max_tokens"] <= queue["budget"] - t["prompt"], "prediction limit")
+        prefix = run / "turns" / f"{i:04d}"
+        with gzip.open(str(prefix) + ".request.json.gz", "rt") as f:
+            req = json.load(f)
+        require(req["reasoning_effort"] == result["effort"], "request effort mismatch")
+        require(req["max_tokens"] == t["max_tokens"] and req["seed"] == queue["seed"], "request settings")
+        for m in req["messages"]:
+            if isinstance(m.get("content"), list):
+                for part in m["content"]:
+                    if part["type"] == "image_url":
+                        import base64
+
+                        data = base64.b64decode(part["image_url"]["url"].split(",", 1)[1], validate=True)
+                        checked.add(hashlib.sha256(data).hexdigest())
+        with gzip.open(str(prefix) + ".stream.jsonl.gz", "rt") as f:
+            last = 0
+            streamed = None
+            for line in f:
+                offset, packet = json.loads(line)
+                require(offset >= last, "non-monotonic stream clock")
+                last = offset
+                if packet.get("usage"):
+                    streamed = packet["usage"]
+            require(streamed == usage, "missing final stream usage")
+    screenshots = {e["sha256"] for e in lines(run / "events.jsonl") if e["event"] == "screenshot"}
+    if result["status"] == "finished":
+        require(not screenshots or checked, "screenshot missing in model input")
+    if result["html"]:
+        source = run / "pi/work/index.html"
+        require(
+            not source.is_symlink() and hashlib.sha256(source.read_bytes()).hexdigest() == result["html"],
+            "artifact hash",
+        )
+    return len(checked & screenshots)
+
+
+def summary(run, result, turns):
+    tm = [t["timings"] for t in turns]
+    ttf = [t["first_delta_s"] for t in turns if t["first_delta_s"] is not None]
+    server = (run / "server.log").read_text(errors="replace")
+    gpu = re.findall(r"offloaded (\d+/\d+) layers to GPU", server)
+    last = result.get("render") or {}
+    frames = last.get("screenshots", [])
+    errors = [d for d in last.get("diagnostics", []) if d.get("type") != "warning"]
+    return dict(
+        trial=run.name,
+        status=result["status"],
+        calls=len(turns),
+        input=sum(t["new_input"] for t in turns),
+        generated=result["generated"],
+        context=result["context_used"],
+        processed=result["prompt_processed"],
+        cached=result["cache_hits"],
+        draft=result["draft_tokens"],
+        accepted=result["accepted"],
+        acceptance=result["acceptance"],
+        task_s=result["task_s"],
+        load_s=result["load_s"],
+        total_s=result["wall_s"],
+        model_s=result["model_s"],
+        prefill_s=result["prompt_s"],
+        decode_s=result["decode_s"],
+        browser_s=result["browser_s"],
+        median_ttft_s=median(ttf) if ttf else None,
+        initial_ttft_s=ttf[0] if ttf else None,
+        decode_tps=sum(t["predicted_n"] - 1 for t in tm) / result["decode_s"] if result["decode_s"] else None,
+        per_1k_generated_s=result["task_s"] * 1000 / result["generated"] if result["generated"] else None,
+        gpu_layers=gpu[0] if gpu else "",
+        screenshots=result["screenshots"],
+        revisions=result["revisions"],
+        final_errors=len(errors) if frames else None,
+        html_sha256=result["html"],
+        frame="history/frames/" + Path(frames[-1]).name if frames else "",
+    )
+
+
+def write_csv(path, rows):
+    with path.open("w", newline="") as out:
+        writer = csv.DictWriter(out, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def report(root, audit=False, export=False):
+    queue = json.loads((root / "queue.json").read_text())
+    rows, details = [], []
+    print(
+        "trial             status               calls  generated    context  task(s)  prompt(s) decode(s) browser(s)"
+    )
+    for arm, effort in queue["queue"]:
+        run = root / f"{arm}-{effort}"
+        turns = list(lines(run / "turns.jsonl"))
+        result = run / "result.json"
+        if not result.exists():
+            status = "pending"
+            if run.exists():
+                status = "failed" if (run / "failure.txt").exists() else "incomplete"
+            print(
+                f"{run.name:<17} {status:<19} {len(turns):>6} {sum(t['generated'] for t in turns):>10} {turns[-1]['used'] if turns else 0:>10}"
+            )
+            continue
+        data = json.loads(result.read_text())
+        if audit:
+            verify(run, data, turns, queue)
+        row = summary(run, data, turns)
+        rows.append(row)
+        print(
+            f"{run.name:<17} {row['status']:<19} {len(turns):>6} {row['generated']:>10} {row['context']:>10} "
+            f"{row['task_s']:>8.1f} {row['prefill_s']:>10.1f} {row['decode_s']:>9.1f} {row['browser_s']:>10.1f}"
+        )
+        for t in turns:
+            details.append(
+                dict(
+                    trial=run.name,
+                    **{k: v for k, v in t.items() if k not in ("usage", "timings")},
+                    **{
+                        k: t["timings"].get(k, 0)
+                        for k in (
+                            "cache_n",
+                            "prompt_n",
+                            "prompt_ms",
+                            "predicted_n",
+                            "predicted_ms",
+                            "draft_n",
+                            "draft_n_accepted",
+                        )
+                    },
+                )
+            )
+    by_name = {r["trial"]: r for r in rows}
+    pairs = []
+    for arm, effort in queue["queue"]:
+        if arm != "odp" or "decoder-" + effort not in by_name or "odp-" + effort not in by_name:
+            continue
+        a, b = by_name["odp-" + effort], by_name["decoder-" + effort]
+        pair = dict(
+            effort=effort,
+            task_delta_s=a["task_s"] - b["task_s"],
+            task_ratio=a["task_s"] / b["task_s"],
+            prefill_delta_s=a["prefill_s"] - b["prefill_s"],
+            decode_delta_s=a["decode_s"] - b["decode_s"],
+            generated_delta=a["generated"] - b["generated"],
+            processed_delta=a["processed"] - b["processed"],
+        )
+        pairs.append(pair)
+        print(
+            f"{effort}: ODP / decoder wall time {pair['task_ratio']:.3f}, prompt delta {pair['prefill_delta_s']:+.1f}s, generated delta {pair['generated_delta']:+d}"
+        )
+    if export and rows:
+        write_csv(root / "summary.csv", rows)
+        write_csv(root / "turns.csv", details)
+        if pairs:
+            write_csv(root / "pairs.csv", pairs)
+        items = [
+            '<!doctype html><meta charset="utf-8"><title>Pagoda</title><style>body{background:#121621;color:#eee;font:16px system-ui;margin:2em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1em}img{width:100%}a{color:#acf}</style><h1>Pagoda on RTX 5090</h1><main>'
+        ]
+        for r in rows:
+            name = html.escape(r["trial"])
+            items.append(
+                f"<section><h2>{name}</h2><p>{r['task_s']:.1f} s, {r['generated']} generated tokens, {r['status']}</p>"
+            )
+            if r["frame"]:
+                items.append(
+                    f'<img src="{name}/{html.escape(r["frame"])}" alt="Final browser capture for {name}">'
+                )
+            items.append(f'<p><a href="{name}/result.json">Metrics</a></p></section>')
+        (root / "gallery.html").write_text("\n".join(items) + "</main>")
+    return rows
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument(
+        "--audit", action="store_true", help="Verify all completed request logs, response streams and hashes"
+    )
+    p.add_argument(
+        "--export", action="store_true", help="Write CSVs and a static gallery of browser screenshots"
+    )
+    args = p.parse_args()
+    report(args.root, args.audit, args.export)
