@@ -81,6 +81,16 @@ class TestMonitor(unittest.TestCase):
         row = progress(self.root)["trials"][0]
         self.assertEqual(row["tool_s"], 4)
 
+    def test_collage_only_links_completed_captures(self):
+        data = progress(self.root)
+        data["trials"][0]["status"] = "finished"
+        self.assertNotIn("Final browser captures", markdown(data, self.root))
+        (self.root / "odp-low.png").touch()
+        (self.root / "decoder-low.png").touch()
+        text = markdown(data, self.root).split("### Final browser captures")[1]
+        self.assertEqual(text.count("odp-low.png"), 2)
+        self.assertNotIn("decoder-low.png", text)
+
     def test_failure(self):
         (self.run / "failure.txt").write_text("private error")
         info = progress(self.root)

@@ -84,6 +84,42 @@ def progress(root, arms=None):
     )
 
 
+def collage(rows, artifacts):
+    images = {}
+    efforts = {}
+    for row in rows:
+        arm, effort = row["trial"].split("-")
+        efforts[effort] = None
+        image = artifacts / f"{row['trial']}.png"
+        cells = images.setdefault(arm, {})
+        if row["status"] in DONE and image.is_file():
+            cells[effort] = f"[![{LABELS[arm]} {effort}]({image})]({image})"
+        elif row["status"] in DONE:
+            cells[effort] = None
+    if not any(any(cells.values()) for cells in images.values()):
+        return []
+    out = [
+        "",
+        "### Final browser captures",
+        "",
+        "Select any image to open the full 1280 by 720 capture.",
+        "",
+        "| Qwen3.8-27B | "
+        + " | ".join(e.capitalize() if e != "xhigh" else "XHigh" for e in efforts)
+        + " |",
+        "|---|" + ":---:|" * len(efforts),
+    ]
+    for arm, cells in images.items():
+        out.append(
+            "| "
+            + " | ".join(
+                [LABELS[arm], *(cells.get(e, "-") or "No capture" for e in efforts)]
+            )
+            + " |"
+        )
+    return out
+
+
 def markdown(data, artifacts=None):
     utc = datetime.fromtimestamp(data["timestamp"], timezone.utc)
     out = [
@@ -133,6 +169,7 @@ def markdown(data, artifacts=None):
             out.extend(
                 ["", "Metrics for completed runs in CSV format  " + " | ".join(links)]
             )
+        out.extend(collage(data["trials"], artifacts))
     return "\n".join(out)
 
 

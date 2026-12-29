@@ -5,12 +5,12 @@
 
 Keep server builds and model weights outside Git. Store private run metadata, transcripts, logs, images and model outputs under `.cache/` or `runs/`. The project uses the ODP fork of llama.cpp. The backend is built separately.
 
-The main sweep uses one recurrent checkpoint per slot on all four arms. The [earlier diagnostic](results/pagoda-mtp2/) disabled checkpoints and reprocessed the entire history on all 70 follow-ups. Its timings are excluded from the comparison.
+The main sweep uses one recurrent checkpoint per slot on all four arms.
 
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**2/12 runs complete** as of 2026-12-29 15:29 UTC. Each run has a 132,000-token context limit and no time limit.
+**2/12 runs complete** as of 2026-12-29 15:34 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs share one GPU and run sequentially. In-flight context includes the counted prompt. Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. All times are in **minutes**. Prefill and decode cover completed responses. Tools include browser captures during calls. Total is agent wall time including overhead and excluding model loading.
 
@@ -18,7 +18,7 @@ Runs share one GPU and run sequentially. In-flight context includes the counted 
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | IQ2_XS + NVFP4 | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
 | IQ2_XS + NVFP4 | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
-| IQ2_XS + NVFP4 | xhigh | in flight | 8 | 32,693 | 134,996 | 6/6 | 0.31 | 12.83 | 0.09 | 13.27 | - |
+| IQ2_XS + NVFP4 | xhigh | running | 21 | 55,121 | 150,662 | 20/20 | 0.91 | 14.32 | 3.20 | 18.45 | - |
 | IQ2_XS | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_XS | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_XS | xhigh | pending | - | - | - | - | - | - | - | - | - |
@@ -30,4 +30,15 @@ Runs share one GPU and run sequentially. In-flight context includes the counted 
 | IQ3_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
 
 Metrics for completed runs in CSV format  [summary](results/pagoda-mtp2-ctx1/summary.csv) | [turns](results/pagoda-mtp2-ctx1/turns.csv)
+
+### Final browser captures
+
+Select any image to open the full 1280 by 720 capture.
+
+| Qwen3.8-27B | Low | Medium | XHigh |
+|---|:---:|:---:|:---:|
+| IQ2_XS + NVFP4 | [![IQ2_XS + NVFP4 low](results/pagoda-mtp2-ctx1/odp-low.png)](results/pagoda-mtp2-ctx1/odp-low.png) | [![IQ2_XS + NVFP4 medium](results/pagoda-mtp2-ctx1/odp-medium.png)](results/pagoda-mtp2-ctx1/odp-medium.png) | - |
+| IQ2_XS | - | - | - |
+| IQ3_XXS | - | - | - |
+| IQ3_S | - | - | - |
 <!-- pagoda:end -->
