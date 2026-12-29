@@ -8,14 +8,14 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**0/12 runs complete** as of 2026-12-29 14:44 UTC. Each run has a 132,000-token context limit and no time limit.
+**1/12 runs complete** as of 2026-12-29 14:52 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs share one GPU and run sequentially. In-flight context includes the counted prompt. Generated tokens update when each response ends. Task time includes tools and browser work.
 
 | Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Task h:mm:ss | Replay |
 |---|---|---|---:|---:|---:|---:|---:|---|
-| IQ2_XS + NVFP4 | low | in flight | 64 | 118,963 | 13,037 | 86,168 | 0:38:08 | - |
-| IQ2_XS + NVFP4 | medium | pending | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 | low | finished | 71 | 125,109 | 6,891 | 88,901 | 0:45:51 | [Final](results/pagoda-mtp2/odp-low.png) / [MP4](results/pagoda-mtp2/odp-low.mp4) |
+| IQ2_XS + NVFP4 | medium | in flight | 1 | 2,015 | 129,985 | 0 | 0:00:06 | - |
 | IQ2_XS + NVFP4 | xhigh | pending | - | - | - | - | - | - |
 | IQ2_XS | low | pending | - | - | - | - | - | - |
 | IQ2_XS | medium | pending | - | - | - | - | - | - |
@@ -26,4 +26,6 @@ Runs share one GPU and run sequentially. In-flight context includes the counted 
 | IQ3_S | low | pending | - | - | - | - | - | - |
 | IQ3_S | medium | pending | - | - | - | - | - | - |
 | IQ3_S | xhigh | pending | - | - | - | - | - | - |
+
+Metrics for completed runs in CSV format  [summary](results/pagoda-mtp2/summary.csv) | [turns](results/pagoda-mtp2/turns.csv)
 <!-- pagoda:end -->
