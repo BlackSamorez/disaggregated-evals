@@ -10,7 +10,7 @@ The main sweep uses one recurrent checkpoint per slot on all four arms.
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**12/12 runs complete** as of 2026-12-29 17:28 UTC. Each run has a 132,000-token context limit and no time limit.
+**12/12 runs complete** as of 2026-12-29 17:29 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
