@@ -10,7 +10,7 @@ The main sweep uses one recurrent checkpoint per slot on all four arms.
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**7/12 runs complete** as of 2026-12-29 16:44 UTC. Each run has a 132,000-token context limit and no time limit.
+**8/12 runs complete** as of 2026-12-29 16:45 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -25,8 +25,8 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS | medium | finished | 65 | 98,987 | 69,262 | 64/64 | 0.53 | 6.75 | 3.41 | 10.91 | [Final](results/pagoda-mtp2-ctx1/decoder-medium.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-medium.mp4) |
 | IQ2_XS | xhigh | finished | 36 | 87,515 | 75,092 | 35/35 | 0.36 | 7.10 | 4.78 | 12.34 | [Final](results/pagoda-mtp2-ctx1/decoder-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-xhigh.mp4) |
 | IQ3_XXS | low | finished | 24 | 47,397 | 32,270 | 23/23 | 0.19 | 3.05 | 2.60 | 5.95 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-low.mp4) |
-| IQ3_XXS | medium | running | 8 | 25,475 | 19,167 | 7/7 | 0.07 | 1.84 | 4.31 | 6.25 | - |
-| IQ3_XXS | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
+| IQ3_XXS | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.20 | - |
 | IQ3_S | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
@@ -41,6 +41,6 @@ Select any image to open the full 1280 by 720 capture.
 |---|:---:|:---:|:---:|
 | IQ2_XS + NVFP4 | [![IQ2_XS + NVFP4 low](results/pagoda-mtp2-ctx1/odp-low.png)](results/pagoda-mtp2-ctx1/odp-low.png) | [![IQ2_XS + NVFP4 medium](results/pagoda-mtp2-ctx1/odp-medium.png)](results/pagoda-mtp2-ctx1/odp-medium.png) | [![IQ2_XS + NVFP4 xhigh](results/pagoda-mtp2-ctx1/odp-xhigh.png)](results/pagoda-mtp2-ctx1/odp-xhigh.png) |
 | IQ2_XS | [![IQ2_XS low](results/pagoda-mtp2-ctx1/decoder-low.png)](results/pagoda-mtp2-ctx1/decoder-low.png) | [![IQ2_XS medium](results/pagoda-mtp2-ctx1/decoder-medium.png)](results/pagoda-mtp2-ctx1/decoder-medium.png) | [![IQ2_XS xhigh](results/pagoda-mtp2-ctx1/decoder-xhigh.png)](results/pagoda-mtp2-ctx1/decoder-xhigh.png) |
-| IQ3_XXS | [![IQ3_XXS low](results/pagoda-mtp2-ctx1/iq3_xxs-low.png)](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) | - | - |
+| IQ3_XXS | [![IQ3_XXS low](results/pagoda-mtp2-ctx1/iq3_xxs-low.png)](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) | [![IQ3_XXS medium](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png)](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) | - |
 | IQ3_S | - | - | - |
 <!-- pagoda:end -->
