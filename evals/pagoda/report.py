@@ -19,6 +19,30 @@ def lines(path):
                     yield json.loads(line)
 
 
+def tool_seconds(run, now=None):
+    """Count overlapping Pi tool calls once. Include browser work inside each call."""
+    path = run / "pi/agent.jsonl"
+    if not path.is_file():
+        return None
+    active = set()
+    start = elapsed = 0.0
+    for item in lines(path):
+        event = item["event"]
+        if event["type"] == "tool_execution_start":
+            if not active:
+                start = item["time"]
+            active.add(event["toolCallId"])
+        elif event["type"] == "tool_execution_end":
+            active.remove(event["toolCallId"])
+            if not active:
+                elapsed += item["time"] - start
+    if active:
+        if now is None:
+            raise ValueError(f"{run.name}: unfinished tool call")
+        elapsed += max(0, now - start)
+    return elapsed
+
+
 def verify(run, result, turns, queue):
     def require(condition, message):
         if not condition:
@@ -135,6 +159,7 @@ def summary(run, result, turns):
         prefill_s=result["prompt_s"],
         decode_s=result["decode_s"],
         browser_s=result["browser_s"],
+        tool_s=tool_seconds(run),
         median_ttft_s=median(ttf) if ttf else None,
         initial_ttft_s=ttf[0] if ttf else None,
         decode_tps=sum(t["predicted_n"] - 1 for t in tm) / result["decode_s"] if result["decode_s"] else None,

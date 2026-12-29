@@ -10,24 +10,24 @@ The main sweep uses one recurrent checkpoint per slot on all four arms. The [ear
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**1/12 runs complete** as of 2026-12-29 15:05 UTC. Each run has a 132,000-token context limit and no time limit.
+**1/12 runs complete** as of 2026-12-29 15:13 UTC. Each run has a 132,000-token context limit and no time limit.
 
-Runs share one GPU and run sequentially. In-flight context includes the counted prompt. Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. Task time includes tools and browser work.
+Runs share one GPU and run sequentially. In-flight context includes the counted prompt. Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. All times are in **minutes**. Prefill and decode cover completed responses. Tools include browser captures during calls. Total is agent wall time including overhead and excluding model loading.
 
-| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Cache hits | Task h:mm:ss | Replay |
-|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| IQ2_XS + NVFP4 | low | finished | 19 | 70,846 | 61,154 | 51,807 | 18/18 | 0:09:22 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
-| IQ2_XS + NVFP4 | medium | in flight | 1 | 2,015 | 129,985 | 0 | - | 0:00:10 | - |
-| IQ2_XS + NVFP4 | xhigh | pending | - | - | - | - | - | - | - |
-| IQ2_XS | low | pending | - | - | - | - | - | - | - |
-| IQ2_XS | medium | pending | - | - | - | - | - | - | - |
-| IQ2_XS | xhigh | pending | - | - | - | - | - | - | - |
-| IQ3_XXS | low | pending | - | - | - | - | - | - | - |
-| IQ3_XXS | medium | pending | - | - | - | - | - | - | - |
-| IQ3_XXS | xhigh | pending | - | - | - | - | - | - | - |
-| IQ3_S | low | pending | - | - | - | - | - | - | - |
-| IQ3_S | medium | pending | - | - | - | - | - | - | - |
-| IQ3_S | xhigh | pending | - | - | - | - | - | - | - |
+| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Generated | Cache hits | Prefill | Decode | Tools | Total | Replay |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| IQ2_XS + NVFP4 | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
+| IQ2_XS + NVFP4 | medium | running | 17 | 55,789 | 45,139 | 16/16 | 0.93 | 4.16 | 2.70 | 7.84 | - |
+| IQ2_XS + NVFP4 | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
 
 Metrics for completed runs in CSV format  [summary](results/pagoda-mtp2-ctx1/summary.csv) | [turns](results/pagoda-mtp2-ctx1/turns.csv)
 <!-- pagoda:end -->

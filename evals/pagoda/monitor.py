@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from report import lines
+from report import lines, tool_seconds
 
 START = "<!-- pagoda:start -->"
 END = "<!-- pagoda:end -->"
@@ -59,6 +59,13 @@ def snapshot(run, budget, now):
         followups=max(0, len(turns) - 1),
         hits=sum(t["timings"]["cache_n"] > 0 for t in turns[1:]),
         cached=sum(t["timings"]["cache_n"] for t in turns[1:]),
+        prefill_s=sum(t["timings"]["prompt_ms"] for t in turns) / 1000
+        if turns
+        else None,
+        decode_s=sum(t["timings"]["predicted_ms"] for t in turns) / 1000
+        if turns
+        else None,
+        tool_s=tool_seconds(run, now) if started else None,
         task_s=elapsed,
     )
 
@@ -87,22 +94,22 @@ def markdown(data, artifacts=None):
         "",
         "Runs share one GPU and run sequentially. In-flight context includes the counted prompt. "
         "Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. "
-        "Task time includes tools and browser work.",
+        "All times are in **minutes**. Prefill and decode cover completed responses. Tools include browser captures during calls. "
+        "Total is agent wall time including overhead and excluding model loading.",
         "",
-        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Cache hits | Task h:mm:ss | Replay |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Generated | Cache hits | Prefill | Decode | Tools | Total | Replay |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for row in data["trials"]:
         name = row["trial"]
         arm, effort = name.split("-")
-        seconds = row["task_s"]
-        duration = "-"
-        if seconds is not None:
-            hours, rem = divmod(round(seconds), 3600)
-            duration = f"{hours}:{rem // 60:02}:{rem % 60:02}"
-        counts = [f"{row[k]:,}" for k in ("turn", "context", "remaining", "generated")]
+        times = [
+            f"{row[k] / 60:.2f}" if row[k] is not None else "-"
+            for k in ("prefill_s", "decode_s", "tool_s", "task_s")
+        ]
+        counts = [f"{row[k]:,}" for k in ("turn", "context", "generated")]
         if row["status"] == "pending":
-            counts = ["-"] * 4
+            counts = ["-"] * 3
         links = []
         if artifacts:
             for ext, label in (("png", "Final"), ("mp4", "MP4")):
@@ -113,7 +120,7 @@ def markdown(data, artifacts=None):
         status = row["status"].replace("_", " ")
         out.append(
             "| "
-            + " | ".join([LABELS[arm], effort, status, *counts, hits, duration, video])
+            + " | ".join([LABELS[arm], effort, status, *counts, hits, *times, video])
             + " |"
         )
     if artifacts:

@@ -18,7 +18,7 @@ class TestMonitor(unittest.TestCase):
         config = {"queue": [["odp", "low"], ["decoder", "low"]], "budget": 132000}
         (self.root / "queue.json").write_text(json.dumps(config))
         (self.run / "turns.jsonl").write_text(
-            '{"turn":1,"used":3200,"generated":500,"timings":{"cache_n":0}}\n{"turn":2'
+            '{"turn":1,"used":3200,"generated":500,"timings":{"cache_n":0,"prompt_ms":60000,"predicted_ms":30000}}\n{"turn":2'
         )
         (self.run / "events.jsonl").write_text(
             '{"event":"agent_start","timestamp":100}\n'
@@ -38,7 +38,9 @@ class TestMonitor(unittest.TestCase):
 
     def test_cached_followup(self):
         with (self.run / "turns.jsonl").open("a") as f:
-            f.write(',"used":4300,"generated":100,"timings":{"cache_n":2696}}\n')
+            f.write(
+                ',"used":4300,"generated":100,"timings":{"cache_n":2696,"prompt_ms":500,"predicted_ms":3000}}\n'
+            )
         row = progress(self.root)["trials"][0]
         self.assertEqual((row["hits"], row["followups"], row["cached"]), (1, 1, 2696))
         self.assertEqual((row["context"], row["generated"]), (4300, 600))
@@ -49,7 +51,7 @@ class TestMonitor(unittest.TestCase):
         info = progress(self.root, ["odp", "decoder", "iq3_xxs", "iq3_s"])
         self.assertEqual((info["completed"], info["total"]), (1, 4))
         self.assertEqual(info["trials"][0]["context"], 3200)
-        self.assertIn("0:01:12", markdown(info))
+        self.assertIn("| 1.00 | 0.50 | - | 1.20 |", markdown(info))
 
     def test_preserve_readme(self):
         path = self.root / "README.md"
@@ -64,6 +66,20 @@ class TestMonitor(unittest.TestCase):
         self.assertTrue(text.startswith("# Title\n"))
         self.assertTrue(text.endswith("Postscript\n"))
         self.assertNotIn("old", text)
+
+    def test_concurrent_tools(self):
+        (self.run / "pi").mkdir()
+        with (self.run / "pi/agent.jsonl").open("w") as f:
+            for t, name, op in [
+                (1, "a", "start"),
+                (2, "b", "start"),
+                (4, "a", "end"),
+                (5, "b", "end"),
+            ]:
+                event = dict(type="tool_execution_" + op, toolCallId=name)
+                print(json.dumps(dict(time=t, event=event)), file=f)
+        row = progress(self.root)["trials"][0]
+        self.assertEqual(row["tool_s"], 4)
 
     def test_failure(self):
         (self.run / "failure.txt").write_text("private error")
