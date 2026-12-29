@@ -10,7 +10,7 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**12/24 runs complete** as of 2026-12-29 21:54 UTC. Each run has a 132,000-token context limit and no time limit.
+**13/24 runs complete** as of 2026-12-29 21:56 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -24,8 +24,8 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS + NVFP4 | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
 | IQ2_XS + NVFP4 | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
 | IQ2_XS + NVFP4 | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
-| IQ2_S | low | running | 21 | 40,610 | 28,765 | 20/20 | 0.13 | 2.71 | 4.01 | 6.93 | - |
-| IQ2_S | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S | low | finished | 28 | 46,385 | 30,247 | 27/27 | 0.18 | 2.87 | 5.59 | 8.77 | [Final](results/pagoda-mtp2-ctx1/iq2_s-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq2_s-low.mp4) |
+| IQ2_S | medium | in flight | 1 | 2,015 | 0 | - | - | - | 0.00 | 0.25 | - |
 | IQ2_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 | medium | pending | - | - | - | - | - | - | - | - | - |
@@ -52,6 +52,10 @@ Each caption shows elapsed task time. The table links to the original 1280 by 72
 #### IQ2_XS
 
 ![IQ2_XS decoder and NVFP4 task times](results/pagoda-mtp2-ctx1/comparison-IQ2_XS.png)
+
+#### IQ2_S
+
+![IQ2_S decoder and NVFP4 task times](results/pagoda-mtp2-ctx1/comparison-IQ2_S.png)
 
 #### IQ3_XXS
 
