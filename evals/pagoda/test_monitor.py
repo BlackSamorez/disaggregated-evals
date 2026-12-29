@@ -1,0 +1,65 @@
+"""Progress uses confirmed prompt counts and never accumulates overlapping history."""
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from monitor import markdown, progress, update
+
+
+class TestMonitor(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.run = self.root / "odp-low"
+        self.run.mkdir()
+        config = {"queue": [["odp", "low"], ["decoder", "low"]], "budget": 132000}
+        (self.root / "queue.json").write_text(json.dumps(config))
+        (self.run / "turns.jsonl").write_text(
+            '{"turn":1,"used":3200,"generated":500}\n{"turn":2'
+        )
+        (self.run / "events.jsonl").write_text(
+            '{"event":"agent_start","timestamp":100}\n'
+            '{"event":"request","turn":2,"prompt":4200,"remaining":127800}\n'
+            '{"event":"stream","turn":2,"deltas":512}\n'
+        )
+
+    def test_in_flight(self):
+        info = progress(self.root)
+        current, pending = info["trials"]
+        self.assertEqual(info["completed"], 0)
+        self.assertEqual(current["context"], 4200)
+        self.assertEqual(current["remaining"], 127800)
+        self.assertEqual(current["turn"], 2)
+        self.assertEqual(current["generated"], 500)
+        self.assertEqual(pending["status"], "pending")
+
+    def test_budget_result(self):
+        result = dict(status="budget_exhausted", calls=1, task_s=72, context_used=3200)
+        (self.run / "result.json").write_text(json.dumps(result))
+        info = progress(self.root, ["odp", "decoder", "iq3_xxs", "iq3_s"])
+        self.assertEqual((info["completed"], info["total"]), (1, 4))
+        self.assertEqual(info["trials"][0]["context"], 3200)
+        self.assertIn("0:01:12", markdown(info))
+
+    def test_preserve_readme(self):
+        path = self.root / "README.md"
+        path.write_text("# Title\n")
+        update(path, "old")
+        with path.open("a") as f:
+            f.write("Postscript\n")
+        update(path, "new")
+        text = path.read_text()
+        update(path, "new")
+        self.assertEqual(path.read_text(), text)
+        self.assertTrue(text.startswith("# Title\n"))
+        self.assertTrue(text.endswith("Postscript\n"))
+        self.assertNotIn("old", text)
+
+    def test_failure(self):
+        (self.run / "failure.txt").write_text("private error")
+        info = progress(self.root)
+        self.assertEqual(info["trials"][0]["status"], "failed")
+        self.assertNotIn("private", markdown(info))

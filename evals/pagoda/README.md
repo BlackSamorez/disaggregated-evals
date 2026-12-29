@@ -80,3 +80,11 @@ Re-running the same queue skips completed configurations. A failed trial is arch
 ## Live progress
 
 From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2` for one snapshot. Add `--watch 10` to refresh every ten seconds or `--json` for machine-readable counters. The monitor only reads the local files, so it can also run on a synchronized copy. Use `--readme README.md` to replace the marked progress section. The monitor uses the latest server count and excludes unconfirmed tokens in a streaming response.
+
+## Public results
+
+Run `python evals/pagoda/export.py runs/pagoda-mtp2 results/pagoda-mtp2` from the repository root in the Pagoda environment. It audits completed trials, writes summary, per-turn and paired CSVs and encodes a silent MP4 from each recorded browser history. The last captured PNG is available separately. A blank capture or a browser error is part of the result. The exporter never executes generated HTML.
+
+Each frame plays for half a second. The strip below the unmodified browser viewport shows actual elapsed task time, turn, context after that response and source revision. The replay compresses gaps between revisions. Use the CSV wall times for performance comparisons. Keep the raw run directory private. To link exported files in the progress table, pass `--artifacts results/pagoda-mtp2 --readme README.md` to the monitor from the repository root.
+
+The summary reports server prefill and decode time, HTTP model time, task time, server load and end-to-end wall time in seconds. These clocks overlap. `processed` counts all prompt tokens actually evaluated across turns and can exceed the context limit many times. `cached` counts prompt tokens the server reused. `unique_images_verified` counts distinct screenshot hashes found in actual model requests. `reviews` counts mandatory review attempts. A budget exit can omit one or both reviews. Per-turn `prompt_ms` and `predicted_ms` use milliseconds. All paired deltas subtract IQ2_XS alone from the paired arm at the same reasoning effort.

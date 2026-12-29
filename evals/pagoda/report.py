@@ -24,7 +24,33 @@ def verify(run, result, turns, queue):
         if not condition:
             raise ValueError(f"{run.name}: {message}")
 
+    from server import DECODERS, PREFILLER, PROJECTOR
+
     cmd = json.loads((run / "command.json").read_text())
+    props = json.loads((run / "props.json").read_text())
+    require(run.name == f"{result['arm']}-{result['effort']}", "trial mismatch")
+    require(result["budget"] == queue["budget"], "incorrect budget")
+    model = DECODERS[result["arm"]]
+    require(
+        Path(cmd[cmd.index("-m") + 1]).name == model == Path(props["model_path"]).name, "decoder mismatch"
+    )
+    require(
+        props["total_slots"] == 1 and props["default_generation_settings"]["n_ctx"] >= queue["budget"],
+        "slot size",
+    )
+    require(Path(cmd[cmd.index("--mmproj") + 1]).name == PROJECTOR, "projector mismatch")
+    weights = [model, PROJECTOR]
+    if result["arm"] == "odp":
+        require(Path(cmd[cmd.index("--prefiller") + 1]).name == PREFILLER, "prefiller mismatch")
+        require("--prefiller-carve-out" in cmd and cmd[cmd.index("-ctxcp") + 1] == "0", "ODP configuration")
+        weights.append(PREFILLER)
+    verified = {r["name"]: r["sha256"] for r in lines(run.parent / "verified.jsonl")}
+    require(all(verified.get(w) == queue["weights"][w] for w in weights), "unverified weights")
+    if result["arm"] != "bf16":
+        gpu = re.search(
+            r"offloaded (\d+)/(\d+) layers to GPU", (run / "server.log").read_text(errors="replace")
+        )
+        require(gpu and gpu[1] == gpu[2], "partial decoder GPU offload")
     require(cmd[cmd.index("--reasoning-effort") + 1] == result["effort"], "server effort mismatch")
     require(("--prefiller" in cmd) == (result["arm"] == "odp"), "incorrect prefiller flag")
     require(len(turns) == result["calls"], "missing turns")
@@ -32,6 +58,7 @@ def verify(run, result, turns, queue):
     require(result["generated"] == sum(t["generated"] for t in turns), "generation count mismatch")
     require(result["status"] == "budget_exhausted" or result["reviews"] == 2, "missing reviews")
     if queue["draft"]:
+        require(int(cmd[cmd.index("--spec-draft-n-max") + 1]) == queue["draft"], "incorrect draft length")
         require("draft-mtp" in cmd and result["draft_tokens"] > 0, "inactive MTP")
     checked = set()
     for i, t in enumerate(turns, 1):
@@ -66,7 +93,7 @@ def verify(run, result, turns, queue):
             require(streamed == usage, "missing final stream usage")
     screenshots = {e["sha256"] for e in lines(run / "events.jsonl") if e["event"] == "screenshot"}
     if result["status"] == "finished":
-        require(not screenshots or checked, "screenshot missing in model input")
+        require(not screenshots or checked & screenshots, "screenshot missing in model input")
     if result["html"]:
         source = run / "pi/work/index.html"
         require(
@@ -108,6 +135,7 @@ def summary(run, result, turns):
         decode_tps=sum(t["predicted_n"] - 1 for t in tm) / result["decode_s"] if result["decode_s"] else None,
         per_1k_generated_s=result["task_s"] * 1000 / result["generated"] if result["generated"] else None,
         gpu_layers=gpu[0] if gpu else "",
+        reviews=result["reviews"],
         screenshots=result["screenshots"],
         revisions=result["revisions"],
         final_errors=len(errors) if frames else None,
@@ -118,7 +146,7 @@ def summary(run, result, turns):
 
 def write_csv(path, rows):
     with path.open("w", newline="") as out:
-        writer = csv.DictWriter(out, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(out, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -142,9 +170,9 @@ def report(root, audit=False, export=False):
             )
             continue
         data = json.loads(result.read_text())
-        if audit:
-            verify(run, data, turns, queue)
+        verified = verify(run, data, turns, queue) if audit else None
         row = summary(run, data, turns)
+        row["unique_images_verified"] = verified
         rows.append(row)
         print(
             f"{run.name:<17} {row['status']:<19} {len(turns):>6} {row['generated']:>10} {row['context']:>10} "
@@ -193,6 +221,8 @@ def report(root, audit=False, export=False):
         write_csv(root / "turns.csv", details)
         if pairs:
             write_csv(root / "pairs.csv", pairs)
+        else:
+            (root / "pairs.csv").unlink(missing_ok=True)
         items = [
             '<!doctype html><meta charset="utf-8"><title>Pagoda</title><style>body{background:#121621;color:#eee;font:16px system-ui;margin:2em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1em}img{width:100%}a{color:#acf}</style><h1>Pagoda on RTX 5090</h1><main>'
         ]

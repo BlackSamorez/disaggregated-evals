@@ -85,7 +85,7 @@ def markdown(data, artifacts=None):
         "Runs share one GPU and run sequentially. In-flight context includes the counted prompt. "
         "Generated tokens update when each response ends. Task time includes tools and browser work.",
         "",
-        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Task h:mm:ss | Video |",
+        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Task h:mm:ss | Replay |",
         "|---|---|---|---:|---:|---:|---:|---:|---|",
     ]
     for row in data["trials"]:
@@ -99,9 +99,12 @@ def markdown(data, artifacts=None):
         counts = [f"{row[k]:,}" for k in ("turn", "context", "remaining", "generated")]
         if row["status"] == "pending":
             counts = ["-"] * 4
-        video = "-"
-        if artifacts and (artifacts / f"{name}.mp4").is_file():
-            video = f"[MP4]({artifacts}/{name}.mp4)"
+        links = []
+        if artifacts:
+            for ext, label in (("png", "Final"), ("mp4", "MP4")):
+                if (artifacts / f"{name}.{ext}").is_file():
+                    links.append(f"[{label}]({artifacts}/{name}.{ext})")
+        video = " / ".join(links) or "-"
         status = row["status"].replace("_", " ")
         out.append(
             "| "
@@ -115,7 +118,9 @@ def markdown(data, artifacts=None):
             if p.is_file()
         ]
         if links:
-            out.extend(["", "Results for completed runs  " + " | ".join(links)])
+            out.extend(
+                ["", "Metrics for completed runs in CSV format  " + " | ".join(links)]
+            )
     return "\n".join(out)
 
 
