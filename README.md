@@ -10,7 +10,7 @@ The main sweep uses one recurrent checkpoint per slot on all four arms.
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**5/12 runs complete** as of 2026-12-29 16:19 UTC. Each run has a 132,000-token context limit and no time limit.
+**5/12 runs complete** as of 2026-12-29 16:29 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -23,7 +23,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS + NVFP4 | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
 | IQ2_XS | low | budget exhausted | 94 | 131,899 | 89,190 | 93/93 | 0.60 | 9.17 | 1.11 | 11.13 | [Final](results/pagoda-mtp2-ctx1/decoder-low.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-low.mp4) |
 | IQ2_XS | medium | finished | 65 | 98,987 | 69,262 | 64/64 | 0.53 | 6.75 | 3.41 | 10.91 | [Final](results/pagoda-mtp2-ctx1/decoder-medium.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-medium.mp4) |
-| IQ2_XS | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.28 | - |
+| IQ2_XS | xhigh | in flight | 22 | 64,687 | 60,394 | 20/20 | 0.25 | 5.49 | 3.94 | 9.76 | - |
 | IQ3_XXS | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | xhigh | pending | - | - | - | - | - | - | - | - | - |
