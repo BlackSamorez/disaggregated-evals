@@ -69,6 +69,8 @@ def command(root, arm, effort, draft, port):
         8192,
         "--no-context-shift",
         "--cache-prompt",
+        "-ctxcp",
+        1,
         "-cram",
         0,
         "--jinja",
@@ -98,7 +100,7 @@ def command(root, arm, effort, draft, port):
     if arm != "bf16":
         cmd += ["-ngl", "all"]
     if arm == "odp":
-        cmd += ["--prefiller", weights / PREFILLER, "--prefiller-carve-out", "-ctxcp", 0]
+        cmd += ["--prefiller", weights / PREFILLER, "--prefiller-carve-out"]
     if draft:
         cmd += [
             "--spec-type",

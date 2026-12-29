@@ -42,7 +42,7 @@ def verify(run, result, turns, queue):
     weights = [model, PROJECTOR]
     if result["arm"] == "odp":
         require(Path(cmd[cmd.index("--prefiller") + 1]).name == PREFILLER, "prefiller mismatch")
-        require("--prefiller-carve-out" in cmd and cmd[cmd.index("-ctxcp") + 1] == "0", "ODP configuration")
+        require("--prefiller-carve-out" in cmd, "ODP configuration")
         weights.append(PREFILLER)
     verified = {r["name"]: r["sha256"] for r in lines(run.parent / "verified.jsonl")}
     require(all(verified.get(w) == queue["weights"][w] for w in weights), "unverified weights")
@@ -53,7 +53,10 @@ def verify(run, result, turns, queue):
         require(gpu and gpu[1] == gpu[2], "partial decoder GPU offload")
     require(cmd[cmd.index("--reasoning-effort") + 1] == result["effort"], "server effort mismatch")
     require(("--prefiller" in cmd) == (result["arm"] == "odp"), "incorrect prefiller flag")
+    require(cmd[cmd.index("-ctxcp") + 1] == "1", "expected one recurrent checkpoint")
     require(len(turns) == result["calls"], "missing turns")
+    if len(turns) > 1:
+        require(result["cache_hits"] > 0, "no cache reuse on follow-ups, check recurrent checkpoints")
     require(result["context_used"] == turns[-1]["used"], "context count mismatch")
     require(result["generated"] == sum(t["generated"] for t in turns), "generation count mismatch")
     require(result["status"] == "budget_exhausted" or result["reviews"] == 2, "missing reviews")
@@ -120,6 +123,8 @@ def summary(run, result, turns):
         context=result["context_used"],
         processed=result["prompt_processed"],
         cached=result["cache_hits"],
+        cached_followups=sum(t.get("cache_n", 0) > 0 for t in tm[1:]),
+        cache_fraction=result["cache_hits"] / sum(t["prompt"] for t in turns),
         draft=result["draft_tokens"],
         accepted=result["accepted"],
         acceptance=result["acceptance"],

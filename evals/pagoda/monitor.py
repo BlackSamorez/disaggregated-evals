@@ -56,6 +56,9 @@ def snapshot(run, budget, now):
         context=used,
         remaining=budget - used,
         generated=sum(t["generated"] for t in turns),
+        followups=max(0, len(turns) - 1),
+        hits=sum(t["timings"]["cache_n"] > 0 for t in turns[1:]),
+        cached=sum(t["timings"]["cache_n"] for t in turns[1:]),
         task_s=elapsed,
     )
 
@@ -83,10 +86,11 @@ def markdown(data, artifacts=None):
         f"Each run has a {data['budget']:,}-token context limit and no time limit.",
         "",
         "Runs share one GPU and run sequentially. In-flight context includes the counted prompt. "
-        "Generated tokens update when each response ends. Task time includes tools and browser work.",
+        "Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. "
+        "Task time includes tools and browser work.",
         "",
-        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Task h:mm:ss | Replay |",
-        "|---|---|---|---:|---:|---:|---:|---:|---|",
+        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Cache hits | Task h:mm:ss | Replay |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for row in data["trials"]:
         name = row["trial"]
@@ -105,10 +109,11 @@ def markdown(data, artifacts=None):
                 if (artifacts / f"{name}.{ext}").is_file():
                     links.append(f"[{label}]({artifacts}/{name}.{ext})")
         video = " / ".join(links) or "-"
+        hits = f"{row['hits']}/{row['followups']}" if row["followups"] else "-"
         status = row["status"].replace("_", " ")
         out.append(
             "| "
-            + " | ".join([LABELS[arm], effort, status, *counts, duration, video])
+            + " | ".join([LABELS[arm], effort, status, *counts, hits, duration, video])
             + " |"
         )
     if artifacts:

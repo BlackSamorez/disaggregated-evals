@@ -18,7 +18,7 @@ class TestMonitor(unittest.TestCase):
         config = {"queue": [["odp", "low"], ["decoder", "low"]], "budget": 132000}
         (self.root / "queue.json").write_text(json.dumps(config))
         (self.run / "turns.jsonl").write_text(
-            '{"turn":1,"used":3200,"generated":500}\n{"turn":2'
+            '{"turn":1,"used":3200,"generated":500,"timings":{"cache_n":0}}\n{"turn":2'
         )
         (self.run / "events.jsonl").write_text(
             '{"event":"agent_start","timestamp":100}\n'
@@ -35,6 +35,13 @@ class TestMonitor(unittest.TestCase):
         self.assertEqual(current["turn"], 2)
         self.assertEqual(current["generated"], 500)
         self.assertEqual(pending["status"], "pending")
+
+    def test_cached_followup(self):
+        with (self.run / "turns.jsonl").open("a") as f:
+            f.write(',"used":4300,"generated":100,"timings":{"cache_n":2696}}\n')
+        row = progress(self.root)["trials"][0]
+        self.assertEqual((row["hits"], row["followups"], row["cached"]), (1, 1, 2696))
+        self.assertEqual((row["context"], row["generated"]), (4300, 600))
 
     def test_budget_result(self):
         result = dict(status="budget_exhausted", calls=1, task_s=72, context_used=3200)

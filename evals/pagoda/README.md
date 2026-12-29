@@ -17,7 +17,7 @@ Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 templat
 
 Every arm uses the original BF16 multimodal projector, native speculative decoding with two probabilistically sampled draft tokens, seed 20261024, temperature 1, top_p 0.95, top_k 20, min_p 0, repeat penalty 1 and presence penalty 0. A two-turn synthetic image and coding probe compared lengths 1, 2 and 3. Length 2 gave the lowest combined decode time on both IQ2_XS arms. The MTP decoder adds 15 prediction-head tensors. Its 851 original tensors matched the training decoder byte for byte.
 
-All arms use one slot, flash attention, prompt caching, no context shifting, `-cram 0` and `-b 8192 -ub 8192`. The paired arm uses `--prefiller-carve-out -ctxcp 0` to avoid extra transfers at recurrent checkpoints. The unpaired arms keep the default checkpoints. This compares serving configurations. A full history refresh can cost several uploads per turn. Record the observed cache hits, processed tokens and generated lengths with any time difference. The default sweep checks that all decoder layers are on the GPU. BF16 is available separately via `--arms bf16` with automatic CPU/GPU placement. It does not fit entirely on the 32 GB card.
+All arms use one slot, flash attention, prompt caching, no context shifting, `-cram 0` and `-b 8192 -ub 8192`. The paired arm uses `--prefiller-carve-out`. All arms use `-ctxcp 1` to retain the latest recurrent checkpoint. On this server revision it normally sits four tokens before the end of the last prompt. The prefiller must rewind to the previous prompt boundary before refreshing the latest reply. Disabling checkpoints forces Qwen to recompute the full history on follow-up calls. This compares serving configurations. A full history refresh can cost several uploads per turn. Record the observed cache hits, processed tokens and generated lengths with any time difference. The default sweep checks that all decoder layers are on the GPU. BF16 is available separately via `--arms bf16` with automatic CPU/GPU placement. It does not fit entirely on the 32 GB card.
 
 The hard limit is **132,000 full-context tokens per trial**. Before each call the gateway uses llama.cpp's `/v1/chat/completions/input_tokens` on the actual template, reasoning, tools and images. It limits generation to the lesser of 32,768 and the remaining space. Per-response truncation triggers a continuation with the same history. Each completed call is checked against server usage. Prompt totals are never added to previous prompt totals to set the budget. The server allocates 132,096 positions for alignment. The trial has no wall-time deadline, no compaction and no automatic restart. Browser operation timeouts surface as diagnostics for the agent.
 
@@ -59,11 +59,11 @@ python "$LLAMA/convert_hf_to_gguf.py" "$HF_SNAPSHOT" --mmproj --outtype bf16 --o
 
 ```sh
 cd "$ROOT/evals/pagoda"
-tmux new-session -d -s pagoda-odp -c "$PWD" 'bash launch.sh ../../runs/pagoda-mtp2'
-python report.py ../../runs/pagoda-mtp2
-python monitor.py ../../runs/pagoda-mtp2 --watch 10
-tail -f ../../runs/pagoda-mtp2/queue.log
-python report.py ../../runs/pagoda-mtp2 --audit --export
+tmux new-session -d -s pagoda-odp -c "$PWD" 'bash launch.sh ../../runs/pagoda-mtp2-ctx1'
+python report.py ../../runs/pagoda-mtp2-ctx1
+python monitor.py ../../runs/pagoda-mtp2-ctx1 --watch 10
+tail -f ../../runs/pagoda-mtp2-ctx1/queue.log
+python report.py ../../runs/pagoda-mtp2-ctx1 --audit --export
 ```
 
 For calibration use `python probe.py "$ROOT" "$ROOT/runs/pilot" odp-1 odp-2 odp-3 decoder-1 decoder-2 decoder-3`. Run calibration and the sweep separately.
@@ -79,12 +79,12 @@ Re-running the same queue skips completed configurations. A failed trial is arch
 
 ## Live progress
 
-From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2` for one snapshot. Add `--watch 10` to refresh every ten seconds or `--json` for machine-readable counters. The monitor only reads the local files, so it can also run on a synchronized copy. Use `--readme README.md` to replace the marked progress section. The monitor uses the latest server count and excludes unconfirmed tokens in a streaming response.
+From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2-ctx1` for one snapshot. Add `--watch 10` to refresh every ten seconds or `--json` for machine-readable counters. The monitor only reads the local files, so it can also run on a synchronized copy. Use `--readme README.md` to replace the marked progress section. The monitor uses the latest server count and excludes unconfirmed tokens in a streaming response.
 
 ## Public results
 
-Run `python evals/pagoda/export.py runs/pagoda-mtp2 results/pagoda-mtp2` from the repository root in the Pagoda environment. It audits completed trials, writes summary, per-turn and paired CSVs and encodes a silent MP4 from each recorded browser history. The last captured PNG is available separately. A blank capture or a browser error is part of the result. The exporter never executes generated HTML.
+Run `python evals/pagoda/export.py runs/pagoda-mtp2-ctx1 results/pagoda-mtp2-ctx1` from the repository root in the Pagoda environment. It audits completed trials, writes summary, per-turn and paired CSVs and encodes a silent MP4 from each recorded browser history. The last captured PNG is available separately. A blank capture or a browser error is part of the result. The exporter never executes generated HTML.
 
-Each frame plays for half a second. The strip below the unmodified browser viewport shows actual elapsed task time, turn, context after that response and source revision. The replay compresses gaps between revisions. Use the CSV wall times for performance comparisons. Keep the raw run directory private. To link exported files in the progress table, pass `--artifacts results/pagoda-mtp2 --readme README.md` to the monitor from the repository root.
+Each frame plays for half a second. The strip below the unmodified browser viewport shows actual elapsed task time, turn, context after that response and source revision. The replay compresses gaps between revisions. Use the CSV wall times for performance comparisons. Keep the raw run directory private. To link exported files in the progress table, pass `--artifacts results/pagoda-mtp2-ctx1 --readme README.md` to the monitor from the repository root.
 
 The summary reports server prefill and decode time, HTTP model time, task time, server load and end-to-end wall time in seconds. These clocks overlap. `processed` counts all prompt tokens actually evaluated across turns and can exceed the context limit many times. `cached` counts prompt tokens the server reused. `unique_images_verified` counts distinct screenshot hashes found in actual model requests. `reviews` counts mandatory review attempts. A budget exit can omit one or both reviews. Per-turn `prompt_ms` and `predicted_ms` use milliseconds. All paired deltas subtract IQ2_XS alone from the paired arm at the same reasoning effort.
