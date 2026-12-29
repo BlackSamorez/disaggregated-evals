@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import socket
 import time
 from contextlib import asynccontextmanager
@@ -20,7 +21,14 @@ CONTEXT = 132096  # round up to the KV allocation boundary
 OUTPUT = 32768
 SEED = 20261024
 EFFORTS = ("low", "medium", "xhigh")
-ARMS = ("odp", "decoder", "bf16")
+DECODERS = {
+    "odp": DECODER,
+    "decoder": DECODER,
+    "iq3_xxs": MODEL + "-GSQ-RCO-IQ3_XXS-mtp.gguf",
+    "iq3_s": MODEL + "-GSQ-RCO-IQ3_S-mtp.gguf",
+    "bf16": BF16,
+}
+ARMS = ("odp", "decoder", "iq3_xxs", "iq3_s")
 
 
 def write(path, data):
@@ -29,7 +37,7 @@ def write(path, data):
 
 def command(root, arm, effort, draft, port):
     weights = root / "weights"
-    model = weights / (BF16 if arm == "bf16" else DECODER)
+    model = weights / DECODERS[arm]
     cmd = [
         root / "build/bin/llama-server",
         "-m",
@@ -140,7 +148,14 @@ async def serve(root, run, arm, effort, draft):
                     or Path(props["model_path"]).resolve() != Path(cmd[2]).resolve()
                 ):
                     raise RuntimeError("model, context or slot mismatch")
-                yield client, time.monotonic() - start
+                load_s = time.monotonic() - start
+                if arm != "bf16":
+                    placement = re.search(
+                        r"offloaded (\d+)/(\d+) layers to GPU", (run / "server.log").read_text()
+                    )
+                    if not placement or placement[1] != placement[2]:
+                        raise RuntimeError(f"expected all decoder layers on GPU: see {run}/server.log")
+                yield client, load_s
         finally:
             if proc.returncode is None:
                 proc.terminate()

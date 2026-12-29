@@ -24,6 +24,7 @@ from server import (
     serve,
     write,
     DECODER,
+    DECODERS,
     PROJECTOR,
     BF16,
     PREFILLER,
@@ -33,6 +34,8 @@ HERE = Path(__file__).resolve().parent
 CHAT = "/v1/chat/completions"
 PROMPT = HERE / "prompt.txt"
 WEIGHTS = {
+    DECODERS["iq3_xxs"]: "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
+    DECODERS["iq3_s"]: "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
     BF16: "31305c3e415f24c963a230216d908c4a2d447ddda2e7e7e450cfd778a5598720",
     DECODER: "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
     PREFILLER: "729c68843844ec8491bc024c6d8e32412043ad7bb724bab84de1753a0603f192",
@@ -388,9 +391,12 @@ async def main(args):
     out, root = args.out.resolve(), args.root.resolve()
     out.mkdir(parents=True, exist_ok=True)
     queue = [(a, e) for a in args.arms for e in args.efforts]
+    models = {PROJECTOR, *(DECODERS[arm] for arm in args.arms)}
+    if "odp" in args.arms:
+        models.add(PREFILLER)
     config = dict(
         queue=queue,
-        weights=WEIGHTS,
+        weights={name: WEIGHTS[name] for name in sorted(models)},
         prompt_sha256=sha(PROMPT),
         draft=args.draft,
         budget=BUDGET,
@@ -431,7 +437,7 @@ async def main(args):
             continue
         if run.exists():
             run.rename(run.with_name(run.name + f".partial-{time.time_ns()}"))
-        for name in [PROJECTOR, BF16 if arm == "bf16" else DECODER] + ([PREFILLER] if arm == "odp" else []):
+        for name in [PROJECTOR, DECODERS[arm]] + ([PREFILLER] if arm == "odp" else []):
             if name not in verified:
                 digest = sha(root / "weights" / name)
                 if digest != WEIGHTS[name]:
@@ -451,7 +457,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=HERE.parents[1])
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
+    p.add_argument("--arms", nargs="+", choices=tuple(DECODERS), default=ARMS)
     p.add_argument("--efforts", nargs="+", choices=EFFORTS, default=EFFORTS)
     p.add_argument("--draft", type=int, default=2)
     (HERE / ".cache").mkdir(exist_ok=True)

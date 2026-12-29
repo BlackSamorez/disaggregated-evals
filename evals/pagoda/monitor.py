@@ -1,0 +1,169 @@
+"""Read Pagoda progress without polling the model server."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import time
+
+from report import lines
+
+START = "<!-- pagoda:start -->"
+END = "<!-- pagoda:end -->"
+DONE = {"finished", "budget_exhausted"}
+LABELS = {
+    "odp": "IQ2_XS + NVFP4",
+    "decoder": "IQ2_XS",
+    "iq3_xxs": "IQ3_XXS",
+    "iq3_s": "IQ3_S",
+    "bf16": "BF16",
+}
+
+
+def snapshot(run, budget, now):
+    turns = list(lines(run / "turns.jsonl"))
+    events = list(lines(run / "events.jsonl"))
+    last = turns[-1] if turns else {}
+    used = last.get("used", 0)
+    turn = last.get("turn", 0)
+    started = next(
+        (e["timestamp"] for e in events if e["event"] == "agent_start"), None
+    )
+    elapsed = now - started if started else None
+    status = "pending"
+    result = run / "result.json"
+    if result.exists():
+        data = json.loads(result.read_text())
+        if (
+            data["status"] not in DONE
+            or data["calls"] != turn
+            or data["context_used"] != used
+        ):
+            raise ValueError(f"{run.name}: inconsistent result and turns")
+        status, elapsed = data["status"], data["task_s"]
+    elif (run / "failure.txt").exists():
+        status, elapsed = "failed", None
+    elif events:
+        status = "running" if started else "loading"
+        request = next((e for e in reversed(events) if e["event"] == "request"), None)
+        if request and request["turn"] > turn and request["remaining"] > 0:
+            turn, used = request["turn"], request["prompt"]
+            status = "in flight"
+    return dict(
+        trial=run.name,
+        status=status,
+        turn=turn,
+        context=used,
+        remaining=budget - used,
+        generated=sum(t["generated"] for t in turns),
+        task_s=elapsed,
+    )
+
+
+def progress(root, arms=None):
+    config = json.loads((root / "queue.json").read_text())
+    queue, budget = config["queue"], config["budget"]
+    if arms:
+        efforts = dict.fromkeys(e for _, e in queue)
+        queue = [(a, e) for a in arms for e in efforts]
+    now = time.time()
+    rows = [snapshot(root / f"{a}-{e}", budget, now) for a, e in queue]
+    completed = sum(r["status"] in DONE for r in rows)
+    return dict(
+        timestamp=now, budget=budget, completed=completed, total=len(rows), trials=rows
+    )
+
+
+def markdown(data, artifacts=None):
+    utc = datetime.fromtimestamp(data["timestamp"], timezone.utc)
+    out = [
+        "## Pagoda on RTX 5090",
+        "",
+        f"**{data['completed']}/{data['total']} runs complete** as of {utc:%Y-%m-%d %H:%M UTC}. "
+        f"Each run has a {data['budget']:,}-token context limit and no time limit.",
+        "",
+        "Runs share one GPU and run sequentially. In-flight context includes the counted prompt. "
+        "Generated tokens update when each response ends. Task time includes tools and browser work.",
+        "",
+        "| Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Task h:mm:ss | Video |",
+        "|---|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for row in data["trials"]:
+        name = row["trial"]
+        arm, effort = name.split("-")
+        seconds = row["task_s"]
+        duration = "-"
+        if seconds is not None:
+            hours, rem = divmod(round(seconds), 3600)
+            duration = f"{hours}:{rem // 60:02}:{rem % 60:02}"
+        counts = [f"{row[k]:,}" for k in ("turn", "context", "remaining", "generated")]
+        if row["status"] == "pending":
+            counts = ["-"] * 4
+        video = "-"
+        if artifacts and (artifacts / f"{name}.mp4").is_file():
+            video = f"[MP4]({artifacts}/{name}.mp4)"
+        status = row["status"].replace("_", " ")
+        out.append(
+            "| "
+            + " | ".join([LABELS[arm], effort, status, *counts, duration, video])
+            + " |"
+        )
+    if artifacts:
+        links = [
+            f"[{p.stem}]({p})"
+            for p in (artifacts / f"{k}.csv" for k in ("summary", "turns", "pairs"))
+            if p.is_file()
+        ]
+        if links:
+            out.extend(["", "Results for completed runs  " + " | ".join(links)])
+    return "\n".join(out)
+
+
+def update(path, section):
+    text = path.read_text()
+    if START not in text and END not in text:
+        text = text.rstrip() + f"\n\n{START}\n{END}\n"
+    if (
+        text.count(START) != 1
+        or text.count(END) != 1
+        or text.index(START) > text.index(END)
+    ):
+        raise ValueError("invalid Pagoda section markers")
+    path.write_text(
+        text.split(START)[0] + START + "\n" + section + "\n" + END + text.split(END)[1]
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument(
+        "--arms",
+        nargs="+",
+        choices=LABELS,
+        help="Override the queue arms during a handoff",
+    )
+    p.add_argument("--watch", type=float, metavar="SECONDS")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--readme", type=Path, help="Update only the marked Pagoda section")
+    p.add_argument(
+        "--artifacts",
+        type=Path,
+        help="Published results directory relative to the README",
+    )
+    args = p.parse_args()
+    if args.artifacts and (
+        args.artifacts.is_absolute() or ".." in args.artifacts.parts
+    ):
+        p.error("--artifacts must be a relative path inside the repository")
+    while True:
+        data = progress(args.root, args.arms)
+        table = markdown(data, args.artifacts)
+        if args.readme:
+            update(args.readme, table)
+        if args.watch:
+            print("\033[2J\033[H", end="")
+        print(json.dumps(data) if args.json else table, flush=True)
+        if not args.watch or data["completed"] == data["total"]:
+            break
+        time.sleep(args.watch)
