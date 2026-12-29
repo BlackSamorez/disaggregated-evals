@@ -5,12 +5,12 @@
 
 Keep server builds and model weights outside Git. Store private run metadata, transcripts, logs, images and model outputs under `.cache/` or `runs/`. The project uses the ODP fork of llama.cpp. The backend is built separately.
 
-[Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All four arms use one recurrent checkpoint per slot.
+[Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All five arms use one recurrent checkpoint per slot.
 
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**12/12 runs complete** as of 2026-12-29 17:29 UTC. Each run has a 132,000-token context limit and no time limit.
+**12/15 runs complete** as of 2026-12-29 21:48 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -24,6 +24,9 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS | low | budget exhausted | 94 | 131,899 | 89,190 | 93/93 | 0.60 | 9.17 | 1.11 | 11.13 | [Final](results/pagoda-mtp2-ctx1/decoder-low.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-low.mp4) |
 | IQ2_XS | medium | finished | 65 | 98,987 | 69,262 | 64/64 | 0.53 | 6.75 | 3.41 | 10.91 | [Final](results/pagoda-mtp2-ctx1/decoder-medium.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-medium.mp4) |
 | IQ2_XS | xhigh | finished | 36 | 87,515 | 75,092 | 35/35 | 0.36 | 7.10 | 4.78 | 12.34 | [Final](results/pagoda-mtp2-ctx1/decoder-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-xhigh.mp4) |
+| IQ2_S | low | in flight | 1 | 2,041 | 0 | - | - | - | 0.00 | 1.04 | - |
+| IQ2_S | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | low | finished | 24 | 47,397 | 32,270 | 23/23 | 0.19 | 3.05 | 2.60 | 5.95 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-low.mp4) |
 | IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
 | IQ3_XXS | xhigh | finished | 48 | 92,454 | 101,394 | 47/47 | 0.41 | 10.37 | 4.10 | 15.11 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.mp4) |
@@ -41,6 +44,7 @@ Select any image to open the full 1280 by 720 capture.
 |---|:---:|:---:|:---:|
 | IQ2_XS + NVFP4 | [![IQ2_XS + NVFP4 low](results/pagoda-mtp2-ctx1/odp-low.png)](results/pagoda-mtp2-ctx1/odp-low.png) | [![IQ2_XS + NVFP4 medium](results/pagoda-mtp2-ctx1/odp-medium.png)](results/pagoda-mtp2-ctx1/odp-medium.png) | [![IQ2_XS + NVFP4 xhigh](results/pagoda-mtp2-ctx1/odp-xhigh.png)](results/pagoda-mtp2-ctx1/odp-xhigh.png) |
 | IQ2_XS | [![IQ2_XS low](results/pagoda-mtp2-ctx1/decoder-low.png)](results/pagoda-mtp2-ctx1/decoder-low.png) | [![IQ2_XS medium](results/pagoda-mtp2-ctx1/decoder-medium.png)](results/pagoda-mtp2-ctx1/decoder-medium.png) | [![IQ2_XS xhigh](results/pagoda-mtp2-ctx1/decoder-xhigh.png)](results/pagoda-mtp2-ctx1/decoder-xhigh.png) |
+| IQ2_S | - | - | - |
 | IQ3_XXS | [![IQ3_XXS low](results/pagoda-mtp2-ctx1/iq3_xxs-low.png)](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) | [![IQ3_XXS medium](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png)](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) | [![IQ3_XXS xhigh](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png)](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) |
 | IQ3_S | [![IQ3_S low](results/pagoda-mtp2-ctx1/iq3_s-low.png)](results/pagoda-mtp2-ctx1/iq3_s-low.png) | [![IQ3_S medium](results/pagoda-mtp2-ctx1/iq3_s-medium.png)](results/pagoda-mtp2-ctx1/iq3_s-medium.png) | [![IQ3_S xhigh](results/pagoda-mtp2-ctx1/iq3_s-xhigh.png)](results/pagoda-mtp2-ctx1/iq3_s-xhigh.png) |
 <!-- pagoda:end -->

@@ -24,11 +24,12 @@ EFFORTS = ("low", "medium", "xhigh")
 DECODERS = {
     "odp": DECODER,
     "decoder": DECODER,
+    "iq2_s": MODEL + "-GSQ-RCO-IQ2_S-mtp.gguf",
     "iq3_xxs": MODEL + "-GSQ-RCO-IQ3_XXS-mtp.gguf",
     "iq3_s": MODEL + "-GSQ-RCO-IQ3_S-mtp.gguf",
     "bf16": BF16,
 }
-ARMS = ("odp", "decoder", "iq3_xxs", "iq3_s")
+ARMS = ("odp", "decoder", "iq2_s", "iq3_xxs", "iq3_s")
 
 
 def write(path, data):

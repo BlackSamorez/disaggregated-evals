@@ -60,8 +60,8 @@ class TestMonitor(unittest.TestCase):
     def test_budget_result(self):
         result = dict(status="budget_exhausted", calls=1, task_s=72, context_used=3200)
         (self.run / "result.json").write_text(json.dumps(result))
-        info = progress(self.root, ["odp", "decoder", "iq3_xxs", "iq3_s"])
-        self.assertEqual((info["completed"], info["total"]), (1, 4))
+        info = progress(self.root, ["odp", "decoder", "iq2_s", "iq3_xxs", "iq3_s"])
+        self.assertEqual((info["completed"], info["total"]), (1, 5))
         self.assertEqual(info["trials"][0]["context"], 3200)
         self.assertIn("| 1.00 | 0.50 | - | 1.20 |", markdown(info))
 

@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 CHAT = "/v1/chat/completions"
 PROMPT = HERE / "prompt.txt"
 WEIGHTS = {
+    DECODERS["iq2_s"]: "e6406238a5cc0043775cd1963b6f9e5b8707400276e38d9fde742304906b1330",
     DECODERS["iq3_xxs"]: "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
     DECODERS["iq3_s"]: "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
     BF16: "31305c3e415f24c963a230216d908c4a2d447ddda2e7e7e450cfd778a5598720",

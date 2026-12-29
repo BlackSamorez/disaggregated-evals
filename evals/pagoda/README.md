@@ -6,12 +6,13 @@ The original prompt, Pi agent, browser history and dependency locks come from `l
 
 ## Protocol
 
-Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The four arms use the following weights.
+Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The five arms use the following weights.
 
 | Arm | Decoder | Prefiller |
 |---|---|---|
 | odp | GSQ-RCO IQ2_XS with MTP | Trained NVFP4 refresh for the same IQ2_XS, 200 updates |
 | decoder | Same GSQ-RCO IQ2_XS with MTP | None |
+| iq2_s | GSQ-RCO IQ2_S with MTP | None |
 | iq3_xxs | GSQ-RCO IQ3_XXS with MTP | None |
 | iq3_s | GSQ-RCO IQ3_S with MTP | None |
 
@@ -45,7 +46,7 @@ The check uses scripted tool calls and real Chromium without a model. Run it bef
 
 Place the following files in `$ROOT/weights`. The launcher verifies exact SHA-256 values in `run.py` before using each model.
 
-- `Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf`, `Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf`, and `Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf` from [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90).
+- `Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf`, `Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf`, `Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf`, and `Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf` from [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90).
 - `Qwen3.8-27B-ODP-IQ2_XS.gguf` from the last training stage at `3/checkpoints/prefill-gguf`. This is a separate trained artifact.
 - `chat_template.jinja`, the BF16 projector and optional standalone BF16 model from [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0). Convert the full local Hugging Face snapshot with llama.cpp's converter dependencies installed. Keep the MTP tensors.
 
@@ -65,6 +66,8 @@ python monitor.py ../../runs/pagoda-mtp2-ctx1 --watch 10
 tail -f ../../runs/pagoda-mtp2-ctx1/queue.log
 python report.py ../../runs/pagoda-mtp2-ctx1 --audit --export
 ```
+
+For only the IQ2_S decoder without a prefiller, run `bash launch.sh ../../runs/pagoda-mtp2-ctx1-iq2s --arms iq2_s` in a separate session from the same directory. It uses the same three reasoning efforts, MTP and checkpoint settings as the full sweep.
 
 For calibration use `python probe.py "$ROOT" "$ROOT/runs/pilot" odp-1 odp-2 odp-3 decoder-1 decoder-2 decoder-3`. Run calibration and the sweep separately.
 

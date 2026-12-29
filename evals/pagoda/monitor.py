@@ -14,6 +14,7 @@ DONE = {"finished", "budget_exhausted"}
 LABELS = {
     "odp": "IQ2_XS + NVFP4",
     "decoder": "IQ2_XS",
+    "iq2_s": "IQ2_S",
     "iq3_xxs": "IQ3_XXS",
     "iq3_s": "IQ3_S",
     "bf16": "BF16",
