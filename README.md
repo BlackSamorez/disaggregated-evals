@@ -10,7 +10,7 @@ The main sweep uses one recurrent checkpoint per slot on all four arms.
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**4/12 runs complete** as of 2026-12-29 16:14 UTC. Each run has a 132,000-token context limit and no time limit.
+**5/12 runs complete** as of 2026-12-29 16:19 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -22,8 +22,8 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS + NVFP4 | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
 | IQ2_XS + NVFP4 | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
 | IQ2_XS | low | budget exhausted | 94 | 131,899 | 89,190 | 93/93 | 0.60 | 9.17 | 1.11 | 11.13 | [Final](results/pagoda-mtp2-ctx1/decoder-low.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-low.mp4) |
-| IQ2_XS | medium | in flight | 32 | 64,542 | 50,539 | 30/30 | 0.29 | 4.73 | 0.63 | 5.72 | - |
-| IQ2_XS | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS | medium | finished | 65 | 98,987 | 69,262 | 64/64 | 0.53 | 6.75 | 3.41 | 10.91 | [Final](results/pagoda-mtp2-ctx1/decoder-medium.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-medium.mp4) |
+| IQ2_XS | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.28 | - |
 | IQ3_XXS | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | xhigh | pending | - | - | - | - | - | - | - | - | - |
@@ -40,7 +40,7 @@ Select any image to open the full 1280 by 720 capture.
 | Qwen3.8-27B | Low | Medium | XHigh |
 |---|:---:|:---:|:---:|
 | IQ2_XS + NVFP4 | [![IQ2_XS + NVFP4 low](results/pagoda-mtp2-ctx1/odp-low.png)](results/pagoda-mtp2-ctx1/odp-low.png) | [![IQ2_XS + NVFP4 medium](results/pagoda-mtp2-ctx1/odp-medium.png)](results/pagoda-mtp2-ctx1/odp-medium.png) | [![IQ2_XS + NVFP4 xhigh](results/pagoda-mtp2-ctx1/odp-xhigh.png)](results/pagoda-mtp2-ctx1/odp-xhigh.png) |
-| IQ2_XS | [![IQ2_XS low](results/pagoda-mtp2-ctx1/decoder-low.png)](results/pagoda-mtp2-ctx1/decoder-low.png) | - | - |
+| IQ2_XS | [![IQ2_XS low](results/pagoda-mtp2-ctx1/decoder-low.png)](results/pagoda-mtp2-ctx1/decoder-low.png) | [![IQ2_XS medium](results/pagoda-mtp2-ctx1/decoder-medium.png)](results/pagoda-mtp2-ctx1/decoder-medium.png) | - |
 | IQ3_XXS | - | - | - |
 | IQ3_S | - | - | - |
 <!-- pagoda:end -->
