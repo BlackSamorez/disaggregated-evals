@@ -45,6 +45,16 @@ class TestMonitor(unittest.TestCase):
         self.assertEqual((row["hits"], row["followups"], row["cached"]), (1, 1, 2696))
         self.assertEqual((row["context"], row["generated"]), (4300, 600))
 
+    def test_peak_includes_dropped_tokens(self):
+        with (self.run / "turns.jsonl").open("a") as f:
+            f.write(
+                ',"used":1000,"generated":800,"timings":{"cache_n":10,"prompt_ms":20,"predicted_ms":200}}\n'
+            )
+        row = progress(self.root)["trials"][0]
+        self.assertEqual(
+            (row["context"], row["peak_context"], row["generated"]), (1000, 3200, 1300)
+        )
+
     def test_budget_result(self):
         result = dict(status="budget_exhausted", calls=1, task_s=72, context_used=3200)
         (self.run / "result.json").write_text(json.dumps(result))

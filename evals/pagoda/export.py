@@ -124,6 +124,8 @@ def export(root, destination):
     ).split()
     with (root / "turns.csv").open() as f:
         turns = [{k: t[k] for k in keys} for t in csv.DictReader(f)]
+    for turn in turns:
+        turn["prompt_delta"] = turn.pop("new_input")
     if any(
         t["finish"] not in ("stop", "length", "tool_calls", "function_call")
         for t in turns

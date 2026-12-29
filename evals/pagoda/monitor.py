@@ -54,6 +54,7 @@ def snapshot(run, budget, now):
         status=status,
         turn=turn,
         context=used,
+        peak_context=max([used, *(t["used"] for t in turns)]),
         remaining=budget - used,
         generated=sum(t["generated"] for t in turns),
         followups=max(0, len(turns) - 1),
@@ -128,8 +129,10 @@ def markdown(data, artifacts=None):
         f"**{data['completed']}/{data['total']} runs complete** as of {utc:%Y-%m-%d %H:%M UTC}. "
         f"Each run has a {data['budget']:,}-token context limit and no time limit.",
         "",
-        "Runs share one GPU and run sequentially. In-flight context includes the counted prompt. "
-        "Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. "
+        "Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. "
+        "Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. "
+        "Cache hits count follow-ups that reused a prefix.",
+        "",
         "All times are in **minutes**. Prefill and decode cover completed responses. Tools include browser captures during calls. "
         "Total is agent wall time including overhead and excluding model loading.",
         "",
