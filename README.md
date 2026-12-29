@@ -10,13 +10,13 @@ The main sweep uses one recurrent checkpoint per slot on all four arms. The [ear
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**0/12 runs complete** as of 2026-12-29 14:56 UTC. Each run has a 132,000-token context limit and no time limit.
+**0/12 runs complete** as of 2026-12-29 14:59 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs share one GPU and run sequentially. In-flight context includes the counted prompt. Generated tokens update when each response ends. Cache hits count follow-up calls that reused a prefix. Task time includes tools and browser work.
 
 | Qwen3.8-27B + MTP | Effort | Status | Turn | Context | Left | Generated | Cache hits | Task h:mm:ss | Replay |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
-| IQ2_XS + NVFP4 | low | in flight | 1 | 2,041 | 129,959 | 0 | - | 0:00:19 | - |
+| IQ2_XS + NVFP4 | low | in flight | 3 | 29,671 | 102,329 | 33,010 | 1/1 | 0:03:26 | - |
 | IQ2_XS + NVFP4 | medium | pending | - | - | - | - | - | - | - |
 | IQ2_XS + NVFP4 | xhigh | pending | - | - | - | - | - | - | - |
 | IQ2_XS | low | pending | - | - | - | - | - | - | - |
