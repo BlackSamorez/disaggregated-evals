@@ -157,6 +157,7 @@ def verify(run, result, turns, queue):
 def summary(run, result, turns):
     tm = [t["timings"] for t in turns]
     ttf = [t["first_delta_s"] for t in turns if t["first_delta_s"] is not None]
+    followup = [t["first_delta_s"] for t in turns[1:] if t["first_delta_s"] is not None]
     server = (run / "server.log").read_text(errors="replace")
     gpu = re.findall(r"offloaded (\d+/\d+) layers to GPU", server)
     last = result.get("render") or {}
@@ -186,7 +187,8 @@ def summary(run, result, turns):
         browser_s=result["browser_s"],
         tool_s=tool_seconds(run),
         median_ttft_s=median(ttf) if ttf else None,
-        initial_ttft_s=ttf[0] if ttf else None,
+        initial_ttft_s=turns[0]["first_delta_s"],
+        median_followup_ttft_s=median(followup) if followup else None,
         decode_tps=sum(t["predicted_n"] - 1 for t in tm) / result["decode_s"] if result["decode_s"] else None,
         per_1k_generated_s=result["task_s"] * 1000 / result["generated"] if result["generated"] else None,
         gpu_layers=gpu[0] if gpu else "",
@@ -231,6 +233,9 @@ def report(root, audit=False, export=False):
         omitted = omitted_turns(run, turns)
         row["omitted_replies"] = len(omitted)
         row["omitted_response_tokens"] = sum(t["generated"] for t in turns if t["turn"] in omitted)
+        row["omitted_decode_s"] = (
+            sum(t["timings"]["predicted_ms"] for t in turns if t["turn"] in omitted) / 1000
+        )
         rows.append(row)
         print(
             f"{run.name:<17} {row['status']:<19} {len(turns):>6} {row['generated']:>10} {row['context']:>10} "
@@ -268,6 +273,7 @@ def report(root, audit=False, export=False):
             task_ratio=a["task_s"] / b["task_s"],
             prefill_delta_s=a["prefill_s"] - b["prefill_s"],
             decode_delta_s=a["decode_s"] - b["decode_s"],
+            tool_delta_s=a["tool_s"] - b["tool_s"] if None not in (a["tool_s"], b["tool_s"]) else None,
             generated_delta=a["generated"] - b["generated"],
             processed_delta=a["processed"] - b["processed"],
         )

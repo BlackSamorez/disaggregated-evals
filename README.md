@@ -5,7 +5,7 @@
 
 Keep server builds and model weights outside Git. Store private run metadata, transcripts, logs, images and model outputs under `.cache/` or `runs/`. The project uses the ODP fork of llama.cpp. The backend is built separately.
 
-The main sweep uses one recurrent checkpoint per slot on all four arms.
+[Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All four arms use one recurrent checkpoint per slot.
 
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
