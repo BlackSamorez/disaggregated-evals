@@ -30,7 +30,7 @@ class TestMonitor(unittest.TestCase):
 
     def test_in_flight(self):
         info = progress(self.root)
-        current, pending = info["trials"]
+        pending, current = info["trials"]
         self.assertEqual(info["completed"], 0)
         self.assertEqual(current["context"], 4200)
         self.assertEqual(current["remaining"], 127800)
@@ -43,7 +43,7 @@ class TestMonitor(unittest.TestCase):
             f.write(
                 ',"used":4300,"generated":100,"timings":{"cache_n":2696,"prompt_ms":500,"predicted_ms":3000}}\n'
             )
-        row = progress(self.root)["trials"][0]
+        row = progress(self.root)["trials"][1]
         self.assertEqual((row["hits"], row["followups"], row["cached"]), (1, 1, 2696))
         self.assertEqual((row["context"], row["generated"]), (4300, 600))
 
@@ -52,7 +52,7 @@ class TestMonitor(unittest.TestCase):
             f.write(
                 ',"used":1000,"generated":800,"timings":{"cache_n":10,"prompt_ms":20,"predicted_ms":200}}\n'
             )
-        row = progress(self.root)["trials"][0]
+        row = progress(self.root)["trials"][1]
         self.assertEqual(
             (row["context"], row["peak_context"], row["generated"]), (1000, 3200, 1300)
         )
@@ -62,7 +62,7 @@ class TestMonitor(unittest.TestCase):
         (self.run / "result.json").write_text(json.dumps(result))
         info = progress(self.root, ["odp", "decoder", "iq2_s", "iq3_xxs", "iq3_s"])
         self.assertEqual((info["completed"], info["total"]), (1, 5))
-        self.assertEqual(info["trials"][0]["context"], 3200)
+        self.assertEqual(info["trials"][1]["context"], 3200)
         self.assertIn("| 1.00 | 0.50 | - | 1.20 |", markdown(info))
 
     def test_preserve_readme(self):
@@ -90,18 +90,31 @@ class TestMonitor(unittest.TestCase):
             ]:
                 event = dict(type="tool_execution_" + op, toolCallId=name)
                 print(json.dumps(dict(time=t, event=event)), file=f)
-        row = progress(self.root)["trials"][0]
+        row = progress(self.root)["trials"][1]
         self.assertEqual(row["tool_s"], 4)
 
-    def test_collage_only_links_completed_captures(self):
-        data = progress(self.root)
-        data["trials"][0]["status"] = "finished"
+    def test_collage_and_order(self):
+        data = progress(
+            self.root, ["odp_iq3_s", "iq3_s", "odp", "decoder", "iq2_s", "odp_iq2_s"]
+        )
+        self.assertEqual(
+            [r["trial"] for r in data["trials"]],
+            [
+                "decoder-low",
+                "odp-low",
+                "iq2_s-low",
+                "odp_iq2_s-low",
+                "iq3_s-low",
+                "odp_iq3_s-low",
+            ],
+        )
+        data["trials"][1]["status"] = "finished"
         self.assertNotIn("Final browser captures", markdown(data, self.root))
-        (self.root / "odp-low.png").touch()
-        (self.root / "decoder-low.png").touch()
+        (self.root / "comparison-IQ2_XS.png").touch()
+        (self.root / "comparison-IQ3_S.png").touch()
         text = markdown(data, self.root).split("### Final browser captures")[1]
-        self.assertEqual(text.count("odp-low.png"), 2)
-        self.assertNotIn("decoder-low.png", text)
+        self.assertEqual(text.count("comparison-IQ2_XS.png"), 1)
+        self.assertNotIn("comparison-IQ3_S.png", text)
 
     def test_reasoning_only_replies(self):
         (self.run / "pi").mkdir()
@@ -125,5 +138,5 @@ class TestMonitor(unittest.TestCase):
     def test_failure(self):
         (self.run / "failure.txt").write_text("private error")
         info = progress(self.root)
-        self.assertEqual(info["trials"][0]["status"], "failed")
+        self.assertEqual(info["trials"][1]["status"], "failed")
         self.assertNotIn("private", markdown(info))
