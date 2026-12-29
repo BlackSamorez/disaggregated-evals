@@ -10,7 +10,7 @@ The main sweep uses one recurrent checkpoint per slot on all four arms.
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**8/12 runs complete** as of 2026-12-29 16:45 UTC. Each run has a 132,000-token context limit and no time limit.
+**8/12 runs complete** as of 2026-12-29 16:59 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -26,7 +26,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS | xhigh | finished | 36 | 87,515 | 75,092 | 35/35 | 0.36 | 7.10 | 4.78 | 12.34 | [Final](results/pagoda-mtp2-ctx1/decoder-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-xhigh.mp4) |
 | IQ3_XXS | low | finished | 24 | 47,397 | 32,270 | 23/23 | 0.19 | 3.05 | 2.60 | 5.95 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-low.mp4) |
 | IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
-| IQ3_XXS | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.20 | - |
+| IQ3_XXS | xhigh | in flight | 41 | 83,973 | 98,269 | 39/39 | 0.34 | 9.98 | 3.73 | 14.21 | - |
 | IQ3_S | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S | xhigh | pending | - | - | - | - | - | - | - | - | - |
