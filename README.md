@@ -10,14 +10,14 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- refresh:start -->
 ## NVFP4 refresh training
 
-Updated 2026-12-30 22:48 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
+Updated 2026-12-30 23:03 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
 | Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
-| IQ3_XXS | sampling | 4-7 | 2/4 | 1,455/6,400 | 7,855/25,600 | 6,485 | 50/200 | 0.04999 |
-| IQ3_S | training | 0-3 | 1/4 | 6,400/6,400 | 6,400/25,600 | 5,275 | 33/200 | 0.03601 |
+| IQ3_XXS | sampling | 4-7 | 2/4 | 2,405/6,400 | 8,805/25,600 | 7,270 | 50/200 | 0.04999 |
+| IQ3_S | training | 0-3 | 1/4 | 6,400/6,400 | 6,400/25,600 | 5,275 | 36/200 | 0.04213 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
 <!-- refresh:end -->
@@ -27,7 +27,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**47/72 runs complete** as of 2026-12-30 22:48 UTC. Each run has a 132,000-token context limit and no time limit.
+**47/72 runs complete** as of 2026-12-30 23:03 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -51,7 +51,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS + NVFP4 (100) | xhigh | finished | 33 | 72,725 | 98,680 | 32/32 | 1.60 | 9.34 | 3.31 | 14.34 | [Final](results/pagoda-mtp2-ctx1/odp_step100-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_step100-xhigh.mp4) |
 | IQ2_XS + NVFP4 (150) | low | finished | 19 | 54,960 | 43,457 | 18/18 | 0.97 | 4.02 | 1.32 | 6.36 | [Final](results/pagoda-mtp2-ctx1/odp_step150-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_step150-low.mp4) |
 | IQ2_XS + NVFP4 (150) | medium | finished | 56 | 130,623 | 96,954 | 55/55 | 2.90 | 10.20 | 4.65 | 18.00 | [Final](results/pagoda-mtp2-ctx1/odp_step150-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_step150-medium.mp4) |
-| IQ2_XS + NVFP4 (150) | xhigh | in flight | 18 | 62,520 | 95,314 | 16/16 | 0.76 | 8.93 | 2.13 | 11.91 | - |
+| IQ2_XS + NVFP4 (150) | xhigh | running | 48 | 107,609 | 126,947 | 47/47 | 2.56 | 12.59 | 11.53 | 26.90 | - |
 | IQ2_XS + NVFP4 (200) | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
 | IQ2_XS + NVFP4 (200) | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
 | IQ2_XS + NVFP4 (200) | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
