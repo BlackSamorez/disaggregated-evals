@@ -1,0 +1,42 @@
+{
+  "queue": [
+    [
+      "odp_step50",
+      "low"
+    ],
+    [
+      "odp_step50",
+      "medium"
+    ],
+    [
+      "odp_step50",
+      "xhigh"
+    ]
+  ],
+  "weights": {
+    "Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf": "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
+    "Qwen3.8-27B-ODP-IQ2_XS-step50.gguf": "e4c309ba575f90e0107e5d9c4e0987c431321470d5805333d8b4fc5961ce3ab7",
+    "mmproj-Qwen3.8-27B-BF16.gguf": "0606ec9a68f3cd605e426c6c918496f983c2ad299efc9c0c60124fd288596b89"
+  },
+  "prompt_sha256": "82093fcc4e0d82143021b171e5293d966ebed521d4074271c48014fd4622cf78",
+  "draft": 2,
+  "budget": 132000,
+  "seed": 20261024,
+  "source": "2659b4d8a29a815aac613740eb0406cee02050d0",
+  "files": {
+    "multimodal.diff": "fc86b33aa1772abf2c6b1dedb920caf370b1105ae75bad0daf3f2e364e3e844c",
+    "llama-server": "1aef21ab517d32745dcd7dcc0c197b5a29134e56bc16231ba2e95dbbd91e6d74",
+    "libllama.so": "b8104719bd8c9864416f57224913d6c63cb294f3979beea1a6a7e732bc8e6884",
+    "libllama-server-impl.so": "7541c46878458461bb17c866dc4e04072096ffc1b48308d65b648f6b459eb45b",
+    "libmtmd.so": "0fb2dc9f35fb04334d4bfad7b1371d9b2a81bd0b6b23fd3160ef7d85f15a5896",
+    "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "arms.py": "912e710e275b4bc7780bb03591273a4ddb1dcaa6a9cebcc8249f5df3b0c74b08",
+    "server.py": "cdfbf7ac760a0bb79ec11ddd74e927aa1dd1adf81a70aa8f61848fc03ef05086",
+    "history.py": "b6323f36e03e95bbaca4dc2cbbda63ef6caed69151f02c24268b9a48ba279c94",
+    "isolate.py": "9394b188073b4b97ed75b0f4b66c54ee478bf50146e3089afeafa2aec59a7e62",
+    "run.py": "858f9ea7c26b47fb518b1e5fd07d7b588032d44c431f153da8fc30cfcf7964ee",
+    "agent.mjs": "6a68d94857cbf3474a87d4716ad678bff55e4fca4a78390e59d5d19112c36852",
+    "uv.lock": "2ffcf651130232b9b17ff04b563a38e8691c3cef63ecfb33370472fa318bdf59",
+    "package-lock.json": "8d84020db8c5d369a5eb87461680a219756442cd7a2d198252c913f2dfa4e833"
+  }
+}
