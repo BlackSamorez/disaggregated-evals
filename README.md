@@ -16,7 +16,7 @@ Updated 2026-12-30 23:48 UTC. Each of four rounds samples 6,400 rollouts and the
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
-| IQ3_XXS | sampling | 4-7 | 2/4 | 5,391/6,400 | 11,791/25,600 | 9,750 | 50/200 | 0.04999 |
+| IQ3_XXS | sampling | 4-7 | 2/4 | 5,398/6,400 | 11,798/25,600 | 9,756 | 50/200 | 0.04999 |
 | IQ3_S | training | 0-3 | 1/4 | 6,400/6,400 | 6,400/25,600 | 5,275 | 46/200 | 0.03509 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
@@ -81,7 +81,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_XXS + NVFP4 (0) | xhigh | finished | 42 | 76,868 | 153,028 | 41/41 | 2.24 | 15.16 | 8.91 | 26.60 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-xhigh.mp4) |
 | IQ3_XXS + NVFP4 (50) | low | finished | 52 | 113,138 | 150,798 | 51/51 | 2.84 | 15.28 | 10.70 | 29.16 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step50-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step50-low.mp4) |
 | IQ3_XXS + NVFP4 (50) | medium | finished | 18 | 49,903 | 38,717 | 17/17 | 1.09 | 3.72 | 2.97 | 7.84 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step50-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step50-medium.mp4) |
-| IQ3_XXS + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (50) | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.80 | - |
 | IQ3_XXS + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
