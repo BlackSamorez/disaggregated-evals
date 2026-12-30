@@ -18,9 +18,11 @@ for gpu in "${gpus[@]}"; do
     used[$gpu]=1
     test "$(nvidia-smi --id="$gpu" --query-gpu=memory.used --format=csv,noheader,nounits)" -lt 500
 done
+port=${GATEWAY_PORT:-19750}
+[[ "$port" =~ ^[1-9][0-9]{3,4}$ && "$port" -lt 65433 ]]
 mkdir "$out"
 export PYTHONUNBUFFERED=1
-args=(--parallel "${PARALLEL:-6}" --out "$out/eval")
+args=(--port "$port" --consumer "$((port + 2))" --parallel "${PARALLEL:-6}" --out "$out/eval")
 "$harbor" "$here/run_vllm.py" "${args[@]}" --dry-run
 "$harbor" "$here/verify_pair.py" --decoder "$decoder" --stage "$stage" > "$out/weights.json"
 cat "$out/weights.json"
@@ -39,14 +41,15 @@ roles=(producer consumer control)
 for i in 0 1 2; do
     role=${roles[i]}
     "$python" "$here/serve_vllm.py" --refill "$refill" --q8 "$library" --gpu "${gpus[i]}" \
-        --port "$((19751 + i))" --role "$role" --decoder "$decoder" \
+        --port "$((port + 1 + i))" --role "$role" --decoder "$decoder" \
         --prefiller "$stage/checkpoints/prefill-nvfp4" > "$out/$role.log" 2>&1 &
     pids+=("$!")
 done
-"$python" "$here/pd_gateway.py" --log "$out/requests.jsonl" > "$out/gateway.log" 2>&1 &
+"$python" "$here/pd_gateway.py" --port "$port" --producer "$((port + 1))" \
+    --consumer "$((port + 2))" --control "$((port + 3))" --log "$out/requests.jsonl" > "$out/gateway.log" 2>&1 &
 pids+=("$!")
 for i in 0 1 2; do
-    until curl --noproxy '*' -fs "http://127.0.0.1:$((19751 + i))/health" >/dev/null; do
+    until curl --noproxy '*' -fs "http://127.0.0.1:$((port + 1 + i))/health" >/dev/null; do
         for pid in "${pids[@]}"; do kill -0 "$pid"; done
         sleep 3
     done

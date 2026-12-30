@@ -157,7 +157,7 @@ training/.venv/bin/python training/bin/refill.py export-vllm --text-only \
     --gguf "$decoder_gguf" --base-model "$base_model" --output "$decoder"
 ```
 
-The launcher binds ports 19750-19753 and NIXL side channels 19851-19852 on loopback. It verifies Q8_1 rounding and runs two synthetic turns per arm before starting the scored jobs. `weights.json` identifies the models. `eval/plan.json` stores the preflight counters and task list. `eval/transfers.json` contains measured NIXL deltas. The private `requests.jsonl` includes the preflight, token counts, timings and failures. Harbor job directories also contain private prompts and transcripts. Keep all of these outside Git.
+The launcher binds ports 19750-19753 and NIXL side channels 19851-19852 on loopback. Set `GATEWAY_PORT` to move this range for a second comparison on three other GPUs. For example, 19760 reserves 19760-19763 and 19861-19862. It verifies Q8_1 rounding and runs two synthetic turns per arm before starting the scored jobs. `weights.json` identifies the models. `eval/plan.json` stores the preflight counters and task list. `eval/transfers.json` contains measured NIXL deltas. The private `requests.jsonl` includes the preflight, token counts, timings and failures. Harbor job directories also contain private prompts and transcripts. Keep all of these outside Git.
 
 ```bash
 watch -n 30 "$HARBOR_PYTHON report.py $work/comparison/eval"
