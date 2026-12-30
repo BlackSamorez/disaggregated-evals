@@ -14,7 +14,7 @@ Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include 
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 177/200 |
+| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 178/200 |
 | IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 | IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 <!-- refresh:end -->
@@ -24,7 +24,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**29/72 runs complete** as of 2026-12-30 15:58 UTC. Each run has a 132,000-token context limit and no time limit.
+**29/72 runs complete** as of 2026-12-30 16:03 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -75,7 +75,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_XXS | xhigh | finished | 48 | 92,454 | 101,394 | 47/47 | 0.41 | 10.37 | 4.10 | 15.11 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.mp4) |
 | IQ3_XXS + NVFP4 (0) | low | finished | 24 | 56,560 | 81,433 | 23/23 | 1.39 | 7.76 | 3.98 | 13.23 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-low.mp4) |
 | IQ3_XXS + NVFP4 (0) | medium | finished | 27 | 54,752 | 73,819 | 26/26 | 1.39 | 7.22 | 7.41 | 16.18 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-medium.mp4) |
-| IQ3_XXS + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | xhigh | in flight | 3 | 2,317 | 32,836 | 1/1 | 0.08 | 3.31 | 0.00 | 6.12 | - |
 | IQ3_XXS + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
