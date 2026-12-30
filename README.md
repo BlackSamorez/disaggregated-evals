@@ -8,15 +8,18 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 [Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All 24 configurations use one recurrent checkpoint per slot. The starting weights and all four training checkpoints are evaluated with their own decoder.
 
 <!-- refresh:start -->
-### NVFP4 refresh training
+## NVFP4 refresh training
 
-Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include incomplete generations. IQ2_XS finished all 200 updates before this sweep. Its earlier checkpoints are included below.
+Updated 2026-12-30 16:16 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
-| Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
-|---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 178/200 |
-| IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
-| IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
+| Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
+| IQ2_S | training | 0-3 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 181/200 | 0.04717 |
+| IQ3_XXS | sampling | 4-7 | 1/4 | 326/6,400 | 326/25,600 | 279 | 0/200 | - |
+| IQ3_S | queued after IQ2_S | - | 0/4 | - | 0/25,600 | 0 | 0/200 | - |
+
+Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
 <!-- refresh:end -->
 
 The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) needed five manual interrupts of infinite loops in generated tools. Its 20.30 minutes include 4.47 minutes in those calls.
