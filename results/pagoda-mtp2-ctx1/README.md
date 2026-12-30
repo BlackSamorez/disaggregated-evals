@@ -2,7 +2,7 @@
 
 [Timings and final screenshots](../../README.md#pagoda-on-rtx-5090) | [Trial summary](summary.csv) | [Per-turn timings](turns.csv) | [Matched pairs](pairs.csv)
 
-**38 of 72 trials recorded**. 33 finished with two reviews and 5 reached the context budget. Across 1,504 calls, 1,466 of 1,466 follow-ups reused a prefix. 38 trials have both a final browser capture and a replay.
+**39 of 72 trials recorded**. 34 finished with two reviews and 5 reached the context budget. Across 1,547 calls, 1,508 of 1,508 follow-ups reused a prefix. 39 trials have both a final browser capture and a replay.
 
 Each entry measures one complete agent trajectory in minutes, excluding server startup. A dash means the result is pending. The [live table](../../README.md#pagoda-on-rtx-5090) separates prompt processing, generation and tool execution.
 
@@ -19,7 +19,7 @@ Each entry measures one complete agent trajectory in minutes, excluding server s
 | IQ2_S | NVFP4 step 50 | 18.33 | 12.01 | 17.43 |
 | IQ2_S | NVFP4 step 100 | 6.85 | 10.10 | 16.15 |
 | IQ2_S | NVFP4 step 150 | 5.46 | 5.63 | 25.85 |
-| IQ2_S | NVFP4 step 200 | 13.36 | 5.90 | - |
+| IQ2_S | NVFP4 step 200 | 13.36 | 5.90 | 13.11 |
 | IQ3_XXS | None | 5.95 | 6.91 | 15.11 |
 | IQ3_XXS | NVFP4 step 0 | 13.23 | 16.18 | 26.60 |
 | IQ3_XXS | NVFP4 step 50 | - | - | - |
@@ -35,7 +35,7 @@ Each entry measures one complete agent trajectory in minutes, excluding server s
 
 ## Cost of refreshing the prompt
 
-The server restored the previous prompt minus four tokens on 1023 of 1023 ODP follow-ups. The prefiller then processed those four tokens, the preceding reply as rendered by the template, and new inputs including screenshots. The decoder alone could also reuse tokens from its own replies.
+The server restored the previous prompt minus four tokens on 1065 of 1065 ODP follow-ups. The prefiller then processed those four tokens, the preceding reply as rendered by the template, and new inputs including screenshots. The decoder alone could also reuse tokens from its own replies.
 
 Step 0 uses each decoder's actual starting weights, including projections previously trained for IQ2_XXS. Steps 50, 100, 150 and 200 mark the four decoder-specific refresh rounds. The table subtracts the matching decoder-only run from the NVFP4 run at the same reasoning effort. Positive differences mean the paired run took longer or generated more tokens.
 
@@ -61,6 +61,7 @@ Step 0 uses each decoder's actual starting weights, including projections previo
 | IQ2_S | 150 | xhigh | +1.79 | +3.82 | -0.07 | +5.54 | +43,929 |
 | IQ2_S | 200 | low | +1.16 | +0.62 | +2.79 | +4.59 | +7,540 |
 | IQ2_S | 200 | medium | +0.99 | +0.75 | +0.95 | +2.69 | +7,552 |
+| IQ2_S | 200 | xhigh | +1.39 | -6.04 | -2.56 | -7.20 | -58,620 |
 | IQ3_XXS | 0 | low | +1.19 | +4.71 | +1.38 | +7.28 | +49,163 |
 | IQ3_XXS | 0 | medium | +1.30 | +5.31 | +2.55 | +9.27 | +53,969 |
 | IQ3_XXS | 0 | xhigh | +1.83 | +4.79 | +4.82 | +11.49 | +51,634 |
@@ -94,6 +95,7 @@ For the first request, each pair starts with an identical prompt. Follow-up requ
 | IQ2_S | 150 | xhigh | 2,053 | 1.31 | 3.33 | 0.27 | 2.08 |
 | IQ2_S | 200 | low | 2,041 | 1.36 | 3.36 | 0.35 | 4.54 |
 | IQ2_S | 200 | medium | 2,015 | 1.32 | 3.33 | 0.62 | 1.99 |
+| IQ2_S | 200 | xhigh | 2,053 | 1.31 | 3.33 | 0.27 | 2.29 |
 | IQ3_XXS | 0 | low | 2,041 | 1.30 | 3.32 | 0.59 | 3.83 |
 | IQ3_XXS | 0 | medium | 2,015 | 1.32 | 3.30 | 0.62 | 2.34 |
 | IQ3_XXS | 0 | xhigh | 2,053 | 1.31 | 3.30 | 0.36 | 3.28 |
