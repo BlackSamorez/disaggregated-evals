@@ -14,7 +14,7 @@ Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include 
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 161/200 |
+| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 162/200 |
 | IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 | IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 <!-- refresh:end -->
@@ -24,7 +24,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**24/72 runs complete** as of 2026-12-30 14:48 UTC. Each run has a 132,000-token context limit and no time limit.
+**25/72 runs complete** as of 2026-12-30 14:52 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -64,7 +64,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_S + NVFP4 (100) | low | finished | 19 | 53,037 | 41,444 | 18/18 | 1.03 | 3.77 | 2.00 | 6.85 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-low.mp4) |
 | IQ2_S + NVFP4 (100) | medium | finished | 38 | 69,111 | 48,443 | 37/37 | 1.74 | 4.62 | 3.61 | 10.10 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-medium.mp4) |
 | IQ2_S + NVFP4 (100) | xhigh | finished | 26 | 78,734 | 134,982 | 25/25 | 1.47 | 12.86 | 1.73 | 16.15 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-xhigh.mp4) |
-| IQ2_S + NVFP4 (150) | low | in flight | 1 | 2,041 | 0 | - | - | - | 0.00 | 1.74 | - |
+| IQ2_S + NVFP4 (150) | low | finished | 15 | 44,300 | 34,231 | 14/14 | 0.81 | 3.19 | 1.42 | 5.46 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-low.mp4) |
 | IQ2_S + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (150) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (200) | low | pending | - | - | - | - | - | - | - | - | - |
