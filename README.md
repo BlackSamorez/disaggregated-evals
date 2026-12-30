@@ -14,7 +14,7 @@ Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include 
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 165/200 |
+| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 168/200 |
 | IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 | IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 <!-- refresh:end -->
@@ -24,7 +24,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**26/72 runs complete** as of 2026-12-30 15:03 UTC. Each run has a 132,000-token context limit and no time limit.
+**26/72 runs complete** as of 2026-12-30 15:18 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -66,7 +66,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_S + NVFP4 (100) | xhigh | finished | 26 | 78,734 | 134,982 | 25/25 | 1.47 | 12.86 | 1.73 | 16.15 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step100-xhigh.mp4) |
 | IQ2_S + NVFP4 (150) | low | finished | 15 | 44,300 | 34,231 | 14/14 | 0.81 | 3.19 | 1.42 | 5.46 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-low.mp4) |
 | IQ2_S + NVFP4 (150) | medium | finished | 22 | 48,620 | 34,554 | 21/21 | 1.20 | 3.25 | 1.10 | 5.63 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step150-medium.mp4) |
-| IQ2_S + NVFP4 (150) | xhigh | in flight | 3 | 2,375 | 32,899 | 1/1 | 0.08 | 3.18 | 0.00 | 5.41 | - |
+| IQ2_S + NVFP4 (150) | xhigh | in flight | 33 | 88,146 | 168,228 | 31/31 | 1.38 | 16.29 | 2.37 | 20.42 | - |
 | IQ2_S + NVFP4 (200) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (200) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
