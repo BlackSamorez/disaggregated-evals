@@ -2,42 +2,58 @@
 
 [Timings and final screenshots](../../README.md#pagoda-on-rtx-5090) | [Trial summary](summary.csv) | [Per-turn timings](turns.csv) | [Matched pairs](pairs.csv)
 
-**15 of 24 trials recorded**. 12 finished with two reviews and 3 reached the context budget. Across 570 calls, 555 of 555 follow-ups reused a prefix. 15 trials have both a final browser capture and a replay.
+**15 of 72 trials recorded**. 12 finished with two reviews and 3 reached the context budget. Across 570 calls, 555 of 555 follow-ups reused a prefix. 15 trials have both a final browser capture and a replay.
 
 Each entry measures one complete agent trajectory in minutes, excluding server startup. A dash means the result is pending. The [live table](../../README.md#pagoda-on-rtx-5090) separates prompt processing, generation and tool execution.
 
 | Decoder with MTP | Prefiller | Low min | Medium min | XHigh min |
 |---|---|---:|---:|---:|
 | IQ2_XS | None | 11.13 | 10.91 | 12.34 |
-| IQ2_XS | NVFP4 | 9.37 | 10.52 | 41.31 |
+| IQ2_XS | NVFP4 step 0 | - | - | - |
+| IQ2_XS | NVFP4 step 50 | - | - | - |
+| IQ2_XS | NVFP4 step 100 | - | - | - |
+| IQ2_XS | NVFP4 step 150 | - | - | - |
+| IQ2_XS | NVFP4 step 200 | 9.37 | 10.52 | 41.31 |
 | IQ2_S | None | 8.77 | 3.20 | 20.30 |
-| IQ2_S | NVFP4 | - | - | - |
+| IQ2_S | NVFP4 step 0 | - | - | - |
+| IQ2_S | NVFP4 step 50 | - | - | - |
+| IQ2_S | NVFP4 step 100 | - | - | - |
+| IQ2_S | NVFP4 step 150 | - | - | - |
+| IQ2_S | NVFP4 step 200 | - | - | - |
 | IQ3_XXS | None | 5.95 | 6.91 | 15.11 |
-| IQ3_XXS | NVFP4 | - | - | - |
+| IQ3_XXS | NVFP4 step 0 | - | - | - |
+| IQ3_XXS | NVFP4 step 50 | - | - | - |
+| IQ3_XXS | NVFP4 step 100 | - | - | - |
+| IQ3_XXS | NVFP4 step 150 | - | - | - |
+| IQ3_XXS | NVFP4 step 200 | - | - | - |
 | IQ3_S | None | 10.20 | 4.67 | 12.71 |
-| IQ3_S | NVFP4 | - | - | - |
+| IQ3_S | NVFP4 step 0 | - | - | - |
+| IQ3_S | NVFP4 step 50 | - | - | - |
+| IQ3_S | NVFP4 step 100 | - | - | - |
+| IQ3_S | NVFP4 step 150 | - | - | - |
+| IQ3_S | NVFP4 step 200 | - | - | - |
 
 ## Cost of refreshing the prompt
 
 The server restored the previous prompt minus four tokens on 112 of 112 ODP follow-ups. The prefiller then processed those four tokens, the preceding reply as rendered by the template, and new inputs including screenshots. The decoder alone could also reuse tokens from its own replies.
 
-The table subtracts the matching decoder-only run from the NVFP4 run at the same reasoning effort. Positive differences mean the paired run took longer or generated more tokens.
+Step 0 uses each decoder's actual starting weights, including projections previously trained for IQ2_XXS. Steps 50, 100, 150 and 200 mark the four decoder-specific refresh rounds. The table subtracts the matching decoder-only run from the NVFP4 run at the same reasoning effort. Positive differences mean the paired run took longer or generated more tokens.
 
-| Decoder | Effort | Prefill min | Decode min | Tool min | Task min | Generated tokens |
-|---|---|---:|---:|---:|---:|---:|
-| IQ2_XS | low | +0.56 | -4.37 | +2.23 | -1.76 | -37,383 |
-| IQ2_XS | medium | +1.18 | -2.01 | +0.53 | -0.39 | -18,620 |
-| IQ2_XS | xhigh | +2.70 | +13.02 | +13.11 | +28.97 | +125,460 |
+| Decoder | Step | Effort | Prefill min | Decode min | Tool min | Task min | Generated tokens |
+|---|---:|---|---:|---:|---:|---:|---:|
+| IQ2_XS | 200 | low | +0.56 | -4.37 | +2.23 | -1.76 | -37,383 |
+| IQ2_XS | 200 | medium | +1.18 | -2.01 | +0.53 | -0.39 | -18,620 |
+| IQ2_XS | 200 | xhigh | +2.70 | +13.02 | +13.11 | +28.97 | +125,460 |
 
 Trajectories differ in output length, tools, images and final quality. These differences prevent attributing the wall-time ratios to weight transfers alone. Task time includes counting, network and client overhead. The CSV includes startup time and a separate end-to-end clock that covers setup and shutdown.
 
 For the first request, each pair starts with an identical prompt. Follow-up requests differ. Time to first output measures the first nonempty reasoning, text or tool-call delta after submitting the generation request. It excludes pre-counting.
 
-| Decoder | Effort | First prompt tokens | First control s | First ODP s | Median follow-up control s | Median follow-up ODP s |
-|---|---|---:|---:|---:|---:|---:|
-| IQ2_XS | low | 2,041 | 1.31 | 3.34 | 0.28 | 3.70 |
-| IQ2_XS | medium | 2,015 | 1.30 | 3.32 | 0.42 | 3.47 |
-| IQ2_XS | xhigh | 2,053 | 1.30 | 3.31 | 0.37 | 2.01 |
+| Decoder | Step | Effort | First prompt tokens | First control s | First ODP s | Median follow-up control s | Median follow-up ODP s |
+|---|---:|---|---:|---:|---:|---:|---:|
+| IQ2_XS | 200 | low | 2,041 | 1.31 | 3.34 | 0.28 | 3.70 |
+| IQ2_XS | 200 | medium | 2,015 | 1.30 | 3.32 | 0.42 | 3.47 |
+| IQ2_XS | 200 | xhigh | 2,053 | 1.30 | 3.31 | 0.37 | 2.01 |
 
 ## Run configurations and hashes
 
@@ -57,6 +73,6 @@ The harness retains the actual browser frames, including blank pages and errors.
 
 ## Reproduction
 
-The [harness instructions](../../evals/pagoda/) describe installation, weights, flags and audit commands. The [inference harness](https://github.com/BlackSamorez/disaggregated-evals/tree/82ed1386f0d8fc77169e6c56255c4bbf4048f370/evals/pagoda) matches the original 12 trials. The added [IQ2_S control](https://github.com/BlackSamorez/disaggregated-evals/tree/060a962/evals/pagoda) and [matched NVFP4 queues](https://github.com/BlackSamorez/disaggregated-evals/tree/ccbd67b/evals/pagoda) use updated launchers. All queues use the same CUDA build, template, agent, sampling, initial prompts and budget. The CUDA build used llama.cpp fork revision `2659b4d8a` plus the multimodal changes committed locally in `09d739a4f`. The build preceded whitespace formatting. The manifest includes the original patch digest, executable and library hashes.
+The [harness instructions](../../evals/pagoda/) describe installation, weights, flags and audit commands. The [inference harness](https://github.com/BlackSamorez/disaggregated-evals/tree/82ed1386f0d8fc77169e6c56255c4bbf4048f370/evals/pagoda) matches the original 12 trials. The added [IQ2_S control](https://github.com/BlackSamorez/disaggregated-evals/tree/060a962/evals/pagoda) and [matched NVFP4 queues](https://github.com/BlackSamorez/disaggregated-evals/tree/233779a474d1ed059a7bd261fa05476b31013eb4/evals/pagoda) use updated launchers. All queues use the same CUDA build, template, agent, sampling, initial prompts and budget. The CUDA build used llama.cpp fork revision `2659b4d8a` plus the multimodal changes committed locally in `09d739a4f`. The build preceded whitespace formatting. The manifest includes the original patch digest, executable and library hashes.
 
 All runs used the same 32 GB GPU, one slot, all decoder layers on GPU, native MTP with two probabilistic drafts, the BF16 multimodal projector and one recurrent checkpoint. ODP used the trained refresh prefiller with RAM staging and the GPU buffer carve-out. Each trial had a 132,000-token full-context cap, a 32,768-token per-response limit and no trial wall timeout. Server and client timers overlap. Only completed responses contribute to token throughput.

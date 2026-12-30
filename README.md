@@ -5,12 +5,12 @@
 
 Keep server builds and model weights outside Git. Store private run metadata, transcripts, logs, images and model outputs under `.cache/` or `runs/`. The project uses the ODP fork of llama.cpp. The backend is built separately.
 
-[Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All eight configurations use one recurrent checkpoint per slot. Each NVFP4 prefiller is trained for its listed decoder. Paired trials start once the matching export passes verification.
+[Read the RTX 5090 results and timing breakdown](results/pagoda-mtp2-ctx1/). All 24 configurations use one recurrent checkpoint per slot. The starting weights and all four training checkpoints are evaluated with their own decoder.
 
 <!-- refresh:start -->
 ### NVFP4 refresh training
 
-Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include incomplete generations. The IQ2_XS prefiller finished its 200 updates before this sweep.
+Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include incomplete generations. IQ2_XS finished all 200 updates before this sweep. Its earlier checkpoints are included below.
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
@@ -24,7 +24,9 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**15/24 runs complete** as of 2026-12-30 11:48 UTC. Each run has a 132,000-token context limit and no time limit.
+**15/72 runs complete** as of 2026-12-30 11:50 UTC. Each run has a 132,000-token context limit and no time limit.
+
+Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
 Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. Cache hits count follow-ups that reused a prefix.
 
@@ -35,27 +37,75 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_XS | low | budget exhausted | 94 | 131,899 | 89,190 | 93/93 | 0.60 | 9.17 | 1.11 | 11.13 | [Final](results/pagoda-mtp2-ctx1/decoder-low.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-low.mp4) |
 | IQ2_XS | medium | finished | 65 | 98,987 | 69,262 | 64/64 | 0.53 | 6.75 | 3.41 | 10.91 | [Final](results/pagoda-mtp2-ctx1/decoder-medium.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-medium.mp4) |
 | IQ2_XS | xhigh | finished | 36 | 87,515 | 75,092 | 35/35 | 0.36 | 7.10 | 4.78 | 12.34 | [Final](results/pagoda-mtp2-ctx1/decoder-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/decoder-xhigh.mp4) |
-| IQ2_XS + NVFP4 | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
-| IQ2_XS + NVFP4 | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
-| IQ2_XS + NVFP4 | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
+| IQ2_XS + NVFP4 (0) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (150) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (150) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_XS + NVFP4 (200) | low | finished | 19 | 70,846 | 51,807 | 18/18 | 1.16 | 4.80 | 3.34 | 9.37 | [Final](results/pagoda-mtp2-ctx1/odp-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp-low.mp4) |
+| IQ2_XS + NVFP4 (200) | medium | finished | 31 | 69,020 | 50,642 | 30/30 | 1.70 | 4.74 | 3.94 | 10.52 | [Final](results/pagoda-mtp2-ctx1/odp-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp-medium.mp4) |
+| IQ2_XS + NVFP4 (200) | xhigh | budget exhausted | 65 | 131,882 | 200,552 | 64/64 | 3.07 | 20.12 | 17.88 | 41.31 | [Final](results/pagoda-mtp2-ctx1/odp-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp-xhigh.mp4) |
 | IQ2_S | low | finished | 28 | 46,385 | 30,247 | 27/27 | 0.18 | 2.87 | 5.59 | 8.77 | [Final](results/pagoda-mtp2-ctx1/iq2_s-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq2_s-low.mp4) |
 | IQ2_S | medium | finished | 11 | 34,274 | 25,848 | 10/10 | 0.09 | 2.35 | 0.72 | 3.20 | [Final](results/pagoda-mtp2-ctx1/iq2_s-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq2_s-medium.mp4) |
 | IQ2_S | xhigh | budget exhausted | 81 | 132,000 | 138,164 | 80/80 | 0.72 | 14.12 | 5.28 | 20.30 | [Final](results/pagoda-mtp2-ctx1/iq2_s-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq2_s-xhigh.mp4) |
-| IQ2_S + NVFP4 | low | pending | - | - | - | - | - | - | - | - | - |
-| IQ2_S + NVFP4 | medium | pending | - | - | - | - | - | - | - | - | - |
-| IQ2_S + NVFP4 | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (0) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (150) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (150) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (200) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (200) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS | low | finished | 24 | 47,397 | 32,270 | 23/23 | 0.19 | 3.05 | 2.60 | 5.95 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-low.mp4) |
 | IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
 | IQ3_XXS | xhigh | finished | 48 | 92,454 | 101,394 | 47/47 | 0.41 | 10.37 | 4.10 | 15.11 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.mp4) |
-| IQ3_XXS + NVFP4 | low | pending | - | - | - | - | - | - | - | - | - |
-| IQ3_XXS + NVFP4 | medium | pending | - | - | - | - | - | - | - | - | - |
-| IQ3_XXS + NVFP4 | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (150) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (150) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (200) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (200) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S | low | finished | 19 | 67,270 | 56,716 | 18/18 | 0.28 | 5.97 | 3.88 | 10.20 | [Final](results/pagoda-mtp2-ctx1/iq3_s-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-low.mp4) |
 | IQ3_S | medium | finished | 14 | 26,347 | 16,676 | 13/13 | 0.10 | 1.67 | 2.85 | 4.67 | [Final](results/pagoda-mtp2-ctx1/iq3_s-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-medium.mp4) |
 | IQ3_S | xhigh | finished | 24 | 76,430 | 64,946 | 23/23 | 0.32 | 6.88 | 5.39 | 12.71 | [Final](results/pagoda-mtp2-ctx1/iq3_s-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-xhigh.mp4) |
-| IQ3_S + NVFP4 | low | pending | - | - | - | - | - | - | - | - | - |
-| IQ3_S + NVFP4 | medium | pending | - | - | - | - | - | - | - | - | - |
-| IQ3_S + NVFP4 | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (0) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (150) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (150) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (200) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (200) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 
 Metrics for completed runs in CSV format  [summary](results/pagoda-mtp2-ctx1/summary.csv) | [turns](results/pagoda-mtp2-ctx1/turns.csv) | [pairs](results/pagoda-mtp2-ctx1/pairs.csv)
 
