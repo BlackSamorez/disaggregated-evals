@@ -14,7 +14,7 @@ Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include 
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 170/200 |
+| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 172/200 |
 | IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 | IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 <!-- refresh:end -->
@@ -24,7 +24,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**27/72 runs complete** as of 2026-12-30 15:24 UTC. Each run has a 132,000-token context limit and no time limit.
+**27/72 runs complete** as of 2026-12-30 15:33 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -73,7 +73,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_XXS | low | finished | 24 | 47,397 | 32,270 | 23/23 | 0.19 | 3.05 | 2.60 | 5.95 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-low.mp4) |
 | IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
 | IQ3_XXS | xhigh | finished | 48 | 92,454 | 101,394 | 47/47 | 0.41 | 10.37 | 4.10 | 15.11 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.mp4) |
-| IQ3_XXS + NVFP4 (0) | low | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | low | in flight | 3 | 2,324 | 32,860 | 1/1 | 0.08 | 3.19 | 0.00 | 5.79 | - |
 | IQ3_XXS + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
