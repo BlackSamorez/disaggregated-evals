@@ -60,7 +60,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ2_S + NVFP4 (0) | xhigh | budget exhausted | 74 | 132,000 | 155,466 | 73/73 | 3.13 | 16.30 | 2.01 | 21.62 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step0-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step0-xhigh.mp4) |
 | IQ2_S + NVFP4 (50) | low | finished | 64 | 111,006 | 70,134 | 63/63 | 3.08 | 7.12 | 7.82 | 18.33 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step50-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step50-low.mp4) |
 | IQ2_S + NVFP4 (50) | medium | finished | 39 | 78,193 | 56,024 | 38/38 | 2.13 | 5.37 | 4.31 | 12.01 | [Final](results/pagoda-mtp2-ctx1/odp_iq2_s_step50-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq2_s_step50-medium.mp4) |
-| IQ2_S + NVFP4 (50) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ2_S + NVFP4 (50) | xhigh | in flight | 1 | 2,053 | 0 | - | - | - | 0.00 | 0.37 | - |
 | IQ2_S + NVFP4 (100) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
 | IQ2_S + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
