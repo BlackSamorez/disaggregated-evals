@@ -249,17 +249,20 @@ async def run_job(args, job):
             await stop(proc)
 
 
-async def check_chat(args, job):
+async def check_chat(args, job, *, agent=None):
     from harbor.llms.lite_llm import LiteLLM
 
-    agent = config(args, job)["agents"][0]
+    if agent is None:
+        agent = config(args, job)["agents"][0]
     kw = agent["kwargs"]
     llm = LiteLLM(model_name=agent["model_name"], api_base=kw["api_base"], model_info=kw["model_info"])
     history = []
+    tokens = 0
     for prompt in ["Reply with the single word blue.", "What color did you just mention? Reply in one word."]:
         reply = await llm.call(prompt, message_history=history, **kw["llm_call_kwargs"])
         if not reply.content.strip() or not reply.usage or reply.usage.completion_tokens == 0:
             raise RuntimeError(f"{job['name']} returned no content or token counts")
+        tokens += reply.usage.prompt_tokens
         history += [dict(role="user", content=prompt), dict(role="assistant", content=reply.content)]
         print(
             job["name"],
@@ -271,6 +274,7 @@ async def check_chat(args, job):
             reply.usage.cache_tokens,
             flush=True,
         )
+    return tokens
 
 
 async def main():

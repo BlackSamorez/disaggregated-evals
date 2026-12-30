@@ -115,3 +115,52 @@ The historical GSQ run's frozen binaries, checksums and pause metadata live unde
 ```
 
 The optional `--resume` switch uses the verified, relocated binary. The original plan on disk stays intact. The historical comparison against the archived BF16 run is available through `compare_bf16.py`. For a new post-training evaluation, set `LLAMA_SERVER` to the server binary and pass the campaign directory to `after_training.py`. It expects a fresh results directory and the original refresh training export layout.
+
+## GSQ-RCO refresh with vLLM and NIXL
+
+The comparison uses the [78-task selection](tasks-refresh.txt) in both arms of each run, one attempt per task with stock Harbor Terminus-2. The four decoders are IQ2_XS, IQ2_S, IQ3_XXS and IQ3_S from [GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90). Each comparison uses its own step-200 NVFP4 prefiller. The task list SHA-256 is `baafa5246810f9b596dd04030fb1518dc532d2bcc7bd8cb99fe7260a619c4472`. This is a subset of Terminal-Bench 2.1.
+
+The control runs one GPU for all tokens. The pair runs a separate producer and consumer on two GPUs using vLLM's NixlConnector, following the [disaggregated serving example](https://github.com/IST-DASLab/disaggregated-quantization). Each arm runs six concurrent trials, eight server slots, 8,192 batched tokens and an 80 GiB KV budget per GPU. Both arms use a 131,072-token context and up to 32,768 generated tokens per call, xhigh thinking with preserved reasoning, temperature 1, top-p 0.95, top-k 20 and seed 20261024. Harbor task time limits remain active. Prefix caching, speculation and agent summarization are disabled. Wall times reflect different GPU counts and full-prompt recomputation.
+
+### Numerical scope
+
+- The decoder uses the 851-tensor BF16 text export of the exact GGUF used for training. The worker applies the llama.cpp CUDA Q8_1 row quantizer to the inputs of 256 fused linear modules (400 original projections) and the output head, then reconstructs BF16 activations for GEMM. Embedding lookup, norms and BF16 recurrent branches keep their original inputs.
+- The prefiller expands the packed NVFP4 weights with their stored scales. It uses the refresh training code's ggml NVFP4 activation quantizer. It retains its trained norms. Both servers use the decoder tokenizer.
+- This approximates the activation precision of the CUDA row path. BF16 GEMM, integer accumulation, affine block corrections and batched MMQ rounding can give different logits. For this hybrid model vLLM transfers the first N-1 prompt tokens and the decoder processes the last prompt token to sample token one. The llama.cpp Pagoda runs sample token one on the prefiller.
+- Producer and consumer paths differ, so the connector's checkpoint-name compatibility check is disabled. The launcher checks the training receipts and file hashes, architecture, layer layout and projection schemes. The gateway requires a valid local producer handoff for N-1 tokens on every paired request. A missing transfer is an error. The runner checks actual consumer counters before and after the benchmark.
+
+### Reproduce a comparison
+
+Use the refresh checkout with its ggml quantizer and patched vLLM 0.31.0+refill.1, NIXL 1.5.0, CUDA 13, a matching llama.cpp checkout and three available B200s. The training checkout used for this experiment includes local changes on top of `02a2824919c21495bcb9b55914cf64e4a2812894`. Its packed model loader and GGUF importer are required. The Harbor environment needs the Terminal-Bench 2.1 task cache and Docker images. Run from this directory. The output directory must be new.
+
+```bash
+export REFILL=/path/to/refresh-checkout
+export TERMINAL21_HOME=/path/to/harbor-terminal2.1
+export HARBOR_PYTHON="$TERMINAL21_HOME/.venv/bin/python"
+export GPUS=0,1,2
+llama=/path/to/disaggregated-llama.cpp
+stage=/path/to/refresh-run/3
+decoder=/path/to/decoder-BF16-text
+work=/path/to/private-runs
+mkdir -p "$work"
+bash "$REFILL/training/bin/build_ggml_quantizer.sh" "$llama"
+bash build_q8_1.sh "$llama" "$work/q8_1.so"
+"$REFILL/serving/.venv-vllm-dev/bin/python" -m unittest test_pd_gateway
+"$HARBOR_PYTHON" run_vllm.py --dry-run --out "$work/check"
+bash vllm_pair.sh "$decoder" "$stage" "$work/comparison" "$work/q8_1.so"
+```
+
+The three GPU indices are producer, consumer and control, in that order. Use the same BF16 directory as training. To prepare it before training, run the following in the refresh checkout.
+
+```bash
+training/.venv/bin/python training/bin/refill.py export-vllm --text-only \
+    --gguf "$decoder_gguf" --base-model "$base_model" --output "$decoder"
+```
+
+The launcher binds ports 19750-19753 and NIXL side channels 19851-19852 on loopback. It verifies Q8_1 rounding and runs two synthetic turns per arm before starting the scored jobs. `weights.json` identifies the models. `eval/plan.json` stores the preflight counters and task list. `eval/transfers.json` contains measured NIXL deltas. The private `requests.jsonl` includes the preflight, token counts, timings and failures. Harbor job directories also contain private prompts and transcripts. Keep all of these outside Git.
+
+```bash
+watch -n 30 "$HARBOR_PYTHON report.py $work/comparison/eval"
+```
+
+The report shows passes against the planned denominator, timeouts and unscored trials separately. The paired comparison includes only scored results with matching task checksums.

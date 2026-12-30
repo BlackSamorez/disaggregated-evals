@@ -80,32 +80,32 @@ def report(mode, rows):
             print(f"  {key}  median {median(values):g}, sum {sum(values):g}, n={len(values)}")
 
 
-def compare(decoder, ram):
-    tasks = set(decoder) | set(ram)
-    both = {t for t in decoder.keys() & ram.keys() if "reward" in decoder[t] and "reward" in ram[t]}
-    matched = {t for t in both if decoder[t]["checksum"] == ram[t]["checksum"]}
-    paired = [t for t in matched if decoder[t].get("reward") in (0, 1) and ram[t].get("reward") in (0, 1)]
-    wins = [t for t in paired if ram[t]["reward"] > decoder[t]["reward"]]
-    losses = [t for t in paired if ram[t]["reward"] < decoder[t]["reward"]]
+def compare(decoder, other, label="RAM"):
+    tasks = set(decoder) | set(other)
+    both = {t for t in decoder.keys() & other.keys() if "reward" in decoder[t] and "reward" in other[t]}
+    matched = {t for t in both if decoder[t]["checksum"] == other[t]["checksum"]}
+    paired = [t for t in matched if decoder[t].get("reward") in (0, 1) and other[t].get("reward") in (0, 1)]
+    wins = [t for t in paired if other[t]["reward"] > decoder[t]["reward"]]
+    losses = [t for t in paired if other[t]["reward"] < decoder[t]["reward"]]
     ties = len(paired) - len(wins) - len(losses)
     print(
-        f"Scored pairs  {len(paired)}/{len(tasks)}, RAM wins {len(wins)}, losses {len(losses)}, ties {ties}"
+        f"Scored pairs  {len(paired)}/{len(tasks)}, {label} wins {len(wins)}, losses {len(losses)}, ties {ties}"
     )
     if paired:
-        for mode, rows in (("decoder", decoder), ("ram", ram)):
+        for mode, rows in (("decoder", decoder), (label.lower(), other)):
             print(
                 f"  {mode}  {sum(rows[t]['reward'] == 1 for t in paired)}/{len(paired)} passed on scored pairs"
             )
-    show_tasks("RAM wins", wins)
-    show_tasks("RAM losses", losses)
+    show_tasks(f"{label} wins", wins)
+    show_tasks(f"{label} losses", losses)
     show_tasks("unpaired", tasks.difference(paired))
     show_tasks("task checksum mismatch", both - matched)
     timed = [
-        t for t in matched if decoder[t].get("agent_s") is not None and ram[t].get("agent_s") is not None
+        t for t in matched if decoder[t].get("agent_s") is not None and other[t].get("agent_s") is not None
     ]
     if timed:
-        delta = [ram[t]["agent_s"] - decoder[t]["agent_s"] for t in timed]
-        print(f"Median paired agent seconds (RAM - decoder)  {median(delta):+.2f}, n={len(timed)}")
+        delta = [other[t]["agent_s"] - decoder[t]["agent_s"] for t in timed]
+        print(f"Median paired agent seconds ({label} - decoder)  {median(delta):+.2f}, n={len(timed)}")
 
 
 def main():
@@ -118,6 +118,8 @@ def main():
         report(mode, rows)
     if "decoder" in modes and "ram" in modes:
         compare(modes["decoder"], modes["ram"])
+    if "decoder" in modes and "nixl" in modes:
+        compare(modes["decoder"], modes["nixl"], "NIXL")
 
 
 if __name__ == "__main__":
