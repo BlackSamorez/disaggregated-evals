@@ -14,7 +14,7 @@ Each round samples 6,400 rollouts before 50 optimizer updates. Attempts include 
 
 | Decoder | Phase | Round | Attempts | Completed rollouts | Updates |
 |---|---|---:|---:|---:|---:|
-| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 173/200 |
+| IQ2_S | training | 4/4 | 25,600/25,600 | 21,072 | 175/200 |
 | IQ3_XXS | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 | IQ3_S | queued | 0/4 | 0/25,600 | 0 | 0/200 |
 <!-- refresh:end -->
@@ -24,7 +24,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**28/72 runs complete** as of 2026-12-30 15:41 UTC. Each run has a 132,000-token context limit and no time limit.
+**28/72 runs complete** as of 2026-12-30 15:48 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -74,7 +74,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_XXS | medium | finished | 11 | 28,277 | 19,850 | 10/10 | 0.09 | 1.92 | 4.86 | 6.91 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-medium.mp4) |
 | IQ3_XXS | xhigh | finished | 48 | 92,454 | 101,394 | 47/47 | 0.41 | 10.37 | 4.10 | 15.11 | [Final](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_xxs-xhigh.mp4) |
 | IQ3_XXS + NVFP4 (0) | low | finished | 24 | 56,560 | 81,433 | 23/23 | 1.39 | 7.76 | 3.98 | 13.23 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step0-low.mp4) |
-| IQ3_XXS + NVFP4 (0) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (0) | medium | in flight | 8 | 33,130 | 63,255 | 6/6 | 0.31 | 6.13 | 0.96 | 7.44 | - |
 | IQ3_XXS + NVFP4 (0) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (50) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_XXS + NVFP4 (50) | medium | pending | - | - | - | - | - | - | - | - | - |
