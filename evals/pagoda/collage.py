@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from monitor import COMPARISONS, EFFORTS, LABELS
+from arms import EFFORTS, GROUPS, LABELS, STEPS
 
 STYLE = """
 * { box-sizing: border-box }
@@ -29,7 +29,7 @@ b { font-variant-numeric: tabular-nums }
 def panel(root, results, arm, effort, paired):
     name = f"{arm}-{effort}"
     row = results.get(name)
-    label = "With NVFP4 prefiller" if paired else "Decoder only"
+    label = f"NVFP4 step {STEPS[arm]}" if paired else "Decoder only"
     time = ""
     if row and row["preview"]:
         png = root / f"{name}.png"
@@ -51,15 +51,13 @@ def render(root):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": 1604, "height": 900}, offline=True)
-        for decoder, paired in COMPARISONS:
-            if not any(
-                f"{arm}-{e}" in results for arm in (decoder, paired) for e in EFFORTS
-            ):
+        for decoder, group in GROUPS.items():
+            if not any(f"{arm}-{e}" in results for arm in group for e in EFFORTS):
                 continue
             title = LABELS[decoder]
             panels = "".join(
-                panel(root, results, arm, e, arm == paired)
-                for arm in (decoder, paired)
+                panel(root, results, arm, e, arm != decoder)
+                for arm in group
                 for e in EFFORTS
             )
             page.set_content(

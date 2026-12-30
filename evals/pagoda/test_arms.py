@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from arms import COMPARISONS, DECODERS, LABELS, PREFILLERS
+from arms import COMPARISONS, DECODERS, GROUPS, LABELS, PREFILLERS, STEPS
 from export import check_queues
 from report import pair_rows
 from run import WEIGHTS, weight_hashes
@@ -30,6 +30,20 @@ class TestArms(unittest.TestCase):
                     ],
                 )
                 self.assertEqual(cmd[:i] + cmd[i + 3 :], base)
+
+    def test_intermediate_stages(self):
+        for control, group in GROUPS.items():
+            self.assertEqual([STEPS[a] for a in group[1:]], [0, 50, 100, 150, 200])
+            for paired in group[1:-1]:
+                cmd = command(Path("."), paired, "xhigh", 2, 8000)
+                tag = LABELS[control]
+                self.assertEqual(DECODERS[paired], DECODERS[control])
+                self.assertEqual(
+                    cmd[cmd.index("--prefiller") + 1],
+                    f"weights/Qwen3.8-27B-ODP-{tag}-step{STEPS[paired]}.gguf",
+                )
+                self.assertIn("--prefiller-carve-out", cmd)
+        self.assertEqual(len(set(PREFILLERS.values())), 20)
 
     def test_weight_hashes(self):
         self.assertIn(PREFILLERS["odp"], weight_hashes(["odp"], None))
@@ -69,6 +83,19 @@ class TestArms(unittest.TestCase):
         self.assertEqual(
             (pair["decoder"], pair["task_ratio"], pair["task_delta_s"]),
             ("IQ3_S", 1.5, 2),
+        )
+
+        stages = pair_rows(
+            [
+                *rows,
+                row("iq3_s-low", 4),
+                row("odp_iq3_s_step0-low", 9),
+                row("odp_iq3_s_step100-low", 5),
+            ]
+        )
+        self.assertEqual(
+            [(p["step"], p["task_delta_s"]) for p in stages],
+            [(0, 5), (100, 1), (200, 2)],
         )
 
     def test_queue_consistency(self):

@@ -6,7 +6,7 @@ The original prompt, Pi agent, browser history and dependency locks come from `l
 
 ## Protocol
 
-Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. The four comparisons use the same MTP decoder with and without its matching NVFP4 refresh prefiller.
+Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 template with thinking preserved. Each group uses one MTP decoder alone and with five matching NVFP4 checkpoints. The unsuffixed NVFP4 arms below use the final 200-update export.
 
 | Arm | Decoder | Prefiller |
 |---|---|---|
@@ -18,6 +18,8 @@ Each arm runs low, medium and xhigh reasoning using the official Qwen3.8 templat
 | odp_iq3_xxs | GSQ-RCO IQ3_XXS with MTP | IQ3_XXS refresh |
 | iq3_s | GSQ-RCO IQ3_S with MTP | None |
 | odp_iq3_s | GSQ-RCO IQ3_S with MTP | IQ3_S refresh |
+
+For the earlier checkpoints, append `_step0`, `_step50`, `_step100` or `_step150` to an NVFP4 arm. For example, `odp_iq2_s_step50` loads `Qwen3.8-27B-ODP-IQ2_S-step50.gguf`. Step zero is the exact warm start for that decoder. It combines projections previously trained for IQ2_XXS with the target decoder's norms and shared weights. Steps 50, 100 and 150 are the packed exports used for the next round of on-policy sampling. Each stage uses the same decoder, multimodal projector and agent settings.
 
 Every arm uses the original BF16 multimodal projector, native speculative decoding with two probabilistically sampled draft tokens, seed 20261024, temperature 1, top_p 0.95, top_k 20, min_p 0, repeat penalty 1 and presence penalty 0. A two-turn synthetic image and coding probe compared lengths 1, 2 and 3. Length 2 gave the lowest combined decode time on both IQ2_XS arms. The MTP decoder adds 15 prediction-head tensors. Its 851 original tensors matched the training decoder byte for byte.
 
@@ -75,7 +77,7 @@ The default queue runs the IQ2_XS pair and the three remaining decoder controls.
 Run each new prefiller in a separate queue. Provide the SHA-256 from the verified training export. The launcher checks the transferred file and records its digest in the queue manifest. Substitute `odp_iq3_xxs` or `odp_iq3_s` with its corresponding digest and output directory for the other pairs.
 
 ```sh
-bash launch.sh ../../runs/pagoda-mtp2-ctx1-odp_iq2_s --arms odp_iq2_s --prefiller-sha256 "$DIGEST"
+bash launch.sh ../../runs/pagoda-mtp2-ctx1-odp_iq2_s_step50 --arms odp_iq2_s_step50 --prefiller-sha256 "$DIGEST"
 ```
 
 For calibration use `python probe.py "$ROOT" "$ROOT/runs/pilot" odp-1 odp-2 odp-3 decoder-1 decoder-2 decoder-3`. Run calibration and the sweep separately.
@@ -91,13 +93,13 @@ Re-running the same queue skips completed configurations. A failed trial is arch
 
 ## Live progress
 
-From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2-ctx1` for one snapshot. Add `--watch 10` to refresh every ten seconds or `--json` for machine-readable counters. The monitor only reads the local files, so it can also run on a synchronized copy. Use `--readme README.md` to replace the marked progress section. The monitor uses the latest server count and excludes unconfirmed tokens in a streaming response.
+From the repository root, run `python3 evals/pagoda/monitor.py runs/pagoda-mtp2-ctx1` for one snapshot. Add `--watch 10` to refresh every ten seconds or `--json` for machine-readable counters. The monitor only reads the local files, so it can also run on a synchronized copy. Use `--all-stages` to display the 24 arms in a combined trial directory. Use `--readme README.md` to replace the marked progress section. The monitor uses the latest server count and excludes unconfirmed tokens in a streaming response.
 
 ## Public results
 
 Run `python evals/pagoda/export.py runs/pagoda-mtp2-ctx1 results/pagoda-mtp2-ctx1` from the repository root in the Pagoda environment. It audits completed trials, writes summary, per-turn and paired CSVs and encodes a silent MP4 from each recorded browser history. The last captured PNG is available separately. A blank capture or a browser error is part of the result. The exporter never executes generated HTML.
 
-Append `--include runs/pagoda-mtp2-ctx1-odp_iq2_s` for each additional queue in the comparison. The exporter checks the model hashes, inference build, template, agent, prompt, seed and limits across queues and rejects duplicate trials. The paired CSV reports the difference between each NVFP4 trajectory and its own control at the same reasoning effort.
+Append `--include runs/pagoda-mtp2-ctx1-odp_iq2_s` for each additional queue in the comparison. The exporter checks the model hashes, inference build, template, agent, prompt, seed and limits across queues and rejects duplicate trials. The paired CSV reports the difference between each NVFP4 trajectory and its own control at the same reasoning effort. Its step column counts decoder-specific optimizer updates.
 
 Each frame plays for half a second. The strip below the unmodified browser viewport shows actual elapsed task time, turn, context after that response and source revision. The replay compresses gaps between revisions. Use the CSV wall times for performance comparisons. Keep the raw run directory private. To link exported files in the progress table, pass `--artifacts results/pagoda-mtp2-ctx1 --readme README.md` to the monitor from the repository root.
 

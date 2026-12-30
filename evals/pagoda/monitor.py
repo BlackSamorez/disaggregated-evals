@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from arms import COMPARISONS, EFFORTS, LABELS
+from arms import EFFORTS, GROUPS, LABELS
 from report import lines, tool_seconds
 
 START = "<!-- pagoda:start -->"
@@ -71,7 +71,7 @@ def progress(root, arms=None):
     if arms:
         efforts = dict.fromkeys(e for _, e in queue)
         queue = [(a, e) for a in arms for e in efforts]
-    order = {a: i for i, a in enumerate(arm for pair in COMPARISONS for arm in pair)}
+    order = {a: i for i, a in enumerate(LABELS)}
     queue = sorted(queue, key=lambda pair: order.get(pair[0], len(order)))
     now = time.time()
     rows = [snapshot(root / f"{a}-{e}", budget, now) for a, e in queue]
@@ -84,11 +84,11 @@ def progress(root, arms=None):
 def collage(rows, artifacts):
     done = {r["trial"] for r in rows if r["status"] in DONE}
     figures = []
-    for decoder, paired in COMPARISONS:
+    for decoder, group in GROUPS.items():
         name = LABELS[decoder]
         figure = artifacts / f"comparison-{name}.png"
         if figure.is_file() and any(
-            f"{arm}-{effort}" in done for arm in (decoder, paired) for effort in EFFORTS
+            f"{arm}-{effort}" in done for arm in group for effort in EFFORTS
         ):
             figures.extend(
                 [
@@ -116,6 +116,8 @@ def markdown(data, artifacts=None):
         "",
         f"**{data['completed']}/{data['total']} runs complete** as of {utc:%Y-%m-%d %H:%M UTC}. "
         f"Each run has a {data['budget']:,}-token context limit and no time limit.",
+        "",
+        "Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.",
         "",
         "Runs use one GPU sequentially. Context shows the latest confirmed count, including the prompt during generation. "
         "Generated is cumulative across responses. It can exceed the context limit when a later request omits truncated reasoning. "
@@ -182,7 +184,13 @@ def update(path, section):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument(
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--all-stages",
+        action="store_true",
+        help="Include every decoder, seed and 50-step checkpoint",
+    )
+    selection.add_argument(
         "--arms",
         nargs="+",
         choices=LABELS,
@@ -197,6 +205,8 @@ if __name__ == "__main__":
         help="Published results directory relative to the README",
     )
     args = p.parse_args()
+    if args.all_stages:
+        args.arms = [arm for group in GROUPS.values() for arm in group]
     if args.artifacts and (
         args.artifacts.is_absolute() or ".." in args.artifacts.parts
     ):

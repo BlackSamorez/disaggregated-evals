@@ -10,7 +10,8 @@ from pathlib import Path
 import re
 from statistics import median
 
-from arms import COMPARISONS, DECODERS, EFFORTS, LABELS, PREFILLERS
+from arms import DECODERS, EFFORTS, GROUPS, LABELS, PREFILLERS, STEPS
+from itertools import product
 
 
 def lines(path):
@@ -215,8 +216,8 @@ def pair_rows(rows):
     """Compare audited summaries within each decoder format and reasoning effort."""
     by_name = {r["trial"]: r for r in rows}
     pairs = []
-    for control, paired in COMPARISONS:
-        for effort in EFFORTS:
+    for control, group in GROUPS.items():
+        for paired, effort in product(group[1:], EFFORTS):
             a = by_name.get(f"{paired}-{effort}")
             b = by_name.get(f"{control}-{effort}")
             if not a or not b:
@@ -228,6 +229,7 @@ def pair_rows(rows):
             pairs.append(
                 dict(
                     decoder=LABELS[control],
+                    step=STEPS[paired],
                     effort=effort,
                     task_delta_s=delta("task_s"),
                     task_ratio=float(a["task_s"]) / float(b["task_s"]),
@@ -299,7 +301,7 @@ def report(root, audit=False, export=False):
     pairs = pair_rows(rows)
     for pair in pairs:
         print(
-            f"{pair['decoder']} {pair['effort']}: ODP / decoder wall time {pair['task_ratio']:.3f}, prompt delta {pair['prefill_delta_s']:+.1f}s, generated delta {pair['generated_delta']:+d}"
+            f"{pair['decoder']} step {pair['step']} {pair['effort']}: ODP / decoder wall time {pair['task_ratio']:.3f}, prompt delta {pair['prefill_delta_s']:+.1f}s, generated delta {pair['generated_delta']:+d}"
         )
     if export and rows:
         write_csv(root / "summary.csv", rows)
