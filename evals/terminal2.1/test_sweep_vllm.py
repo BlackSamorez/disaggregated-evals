@@ -2,6 +2,8 @@
 
 import asyncio
 import hashlib
+import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -10,6 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import harbor_job
 import probe_vllm
 import run_vllm
+import sweep_progress
 import sweep_vllm
 
 
@@ -49,6 +52,27 @@ class SweepTests(unittest.TestCase):
             self.assertCountEqual(tasks["nixl"], names)
         with self.assertRaises(ValueError):
             run_vllm.split(names[1:], digest, 0)
+
+    def test_partial_report(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, mode, reward in (("decoder1", "decoder", 0), ("nixl", "nixl", 1)):
+                d = root / "IQ3_S" / name / "eval"
+                result = d / "jobs" / mode / "trial"
+                result.mkdir(parents=True)
+                job = dict(name=mode, mode=mode, tasks=["mock"])
+                (d / "plan.json").write_text(json.dumps(dict(jobs=[job], parallel=6)))
+                trial = dict(
+                    task_name="mock",
+                    task_checksum="equal",
+                    finished_at="2026-01-01",
+                    verifier_result=dict(rewards=dict(reward=reward)),
+                )
+                (result / "result.json").write_text(json.dumps(trial))
+            text = sweep_progress.table(root)
+            self.assertIn("2/624 trials finished", text)
+            self.assertIn("| IQ3_S + NVFP4 | 1/78 | 1 | 1 | 0 | 1 | 0 |", text)
+            self.assertNotIn("mock", text)
 
     def test_batch_selection(self):
         for rates, expected in [([91, 94, 100], 4), ([60, 92, 100], 6), ([60, 74, 100], 8)]:

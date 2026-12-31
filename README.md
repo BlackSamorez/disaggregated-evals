@@ -132,3 +132,22 @@ Each caption shows elapsed task time. The table links to the original 1280 by 72
 
 ![IQ3_S decoder and NVFP4 task times](results/pagoda-mtp2-ctx1/comparison-IQ3_S.png)
 <!-- pagoda:end -->
+
+<!-- tb21:start -->
+## Terminal-Bench 2.1 with vLLM and NIXL
+
+The [78-task subset](evals/terminal2.1/tasks-refresh.txt) has one attempt per task and configuration. Each pair uses the step-200 prefiller. The [eight-GPU sweep](evals/terminal2.1/#eight-gpu-terminal-bench-sweep) evaluates the same tasks on both arms.
+
+Queued after training.
+
+| Qwen3.8-27B | Finished | Scored | Passed | Timeouts | Paired wins | Paired losses |
+|---|---:|---:|---:|---:|---:|---:|
+| IQ2_XS | 0/78 | 0 | - | - | - | - |
+| IQ2_XS + NVFP4 | 0/78 | 0 | - | - | - | - |
+| IQ2_S | 0/78 | 0 | - | - | - | - |
+| IQ2_S + NVFP4 | 0/78 | 0 | - | - | - | - |
+| IQ3_XXS | 0/78 | 0 | - | - | - | - |
+| IQ3_XXS + NVFP4 | 0/78 | 0 | - | - | - | - |
+| IQ3_S | 0/78 | 0 | - | - | - | - |
+| IQ3_S + NVFP4 | 0/78 | 0 | - | - | - | - |
+<!-- tb21:end -->
