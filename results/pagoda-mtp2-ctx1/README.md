@@ -2,7 +2,7 @@
 
 [Timings and final screenshots](../../README.md#pagoda-on-rtx-5090) | [Trial summary](summary.csv) | [Per-turn timings](turns.csv) | [Matched pairs](pairs.csv)
 
-**60 of 72 trials recorded**. 55 finished with two reviews and 5 reached the context budget. Across 2,411 calls, 2,351 of 2,351 follow-ups reused a prefix. 60 trials have both a final browser capture and a replay.
+**61 of 72 trials recorded**. 55 finished with two reviews and 6 reached the context budget. Across 2,474 calls, 2,413 of 2,413 follow-ups reused a prefix. 61 trials have both a final browser capture and a replay.
 
 Each entry measures one complete agent trajectory in minutes, excluding server startup. A dash means the result is pending. The [live table](../../README.md#pagoda-on-rtx-5090) separates prompt processing, generation and tool execution.
 
@@ -24,7 +24,7 @@ Each entry measures one complete agent trajectory in minutes, excluding server s
 | IQ3_XXS | NVFP4 step 0 | 13.23 | 16.18 | 26.60 |
 | IQ3_XXS | NVFP4 step 50 | 29.16 | 7.84 | 22.93 |
 | IQ3_XXS | NVFP4 step 100 | 24.44 | 10.27 | 23.65 |
-| IQ3_XXS | NVFP4 step 150 | - | - | - |
+| IQ3_XXS | NVFP4 step 150 | 19.87 | - | - |
 | IQ3_XXS | NVFP4 step 200 | - | - | - |
 | IQ3_S | None | 10.20 | 4.67 | 12.71 |
 | IQ3_S | NVFP4 step 0 | 38.23 | 21.00 | 29.00 |
@@ -35,7 +35,7 @@ Each entry measures one complete agent trajectory in minutes, excluding server s
 
 ## Cost of refreshing the prompt
 
-The server restored the previous prompt minus four tokens on 1908 of 1908 ODP follow-ups. The prefiller then processed those four tokens, the preceding reply as rendered by the template, and new inputs including screenshots. The decoder alone could also reuse tokens from its own replies.
+The server restored the previous prompt minus four tokens on 1970 of 1970 ODP follow-ups. The prefiller then processed those four tokens, the preceding reply as rendered by the template, and new inputs including screenshots. The decoder alone could also reuse tokens from its own replies.
 
 Step 0 uses each decoder's actual starting weights, including projections previously trained for IQ2_XXS. Steps 50, 100, 150 and 200 mark the four decoder-specific refresh rounds. The table subtracts the matching decoder-only run from the NVFP4 run at the same reasoning effort. Positive differences mean the paired run took longer or generated more tokens.
 
@@ -80,6 +80,7 @@ Step 0 uses each decoder's actual starting weights, including projections previo
 | IQ3_XXS | 100 | low | +1.62 | +10.72 | +6.07 | +18.49 | +110,301 |
 | IQ3_XXS | 100 | medium | +1.35 | +2.33 | -0.39 | +3.36 | +24,409 |
 | IQ3_XXS | 100 | xhigh | +1.16 | +2.50 | +5.03 | +8.55 | +29,715 |
+| IQ3_XXS | 150 | low | +2.67 | +11.78 | -0.98 | +13.91 | +108,223 |
 | IQ3_S | 0 | low | +1.87 | +14.14 | +11.86 | +28.02 | +137,489 |
 | IQ3_S | 0 | medium | +1.24 | +14.33 | +0.70 | +16.33 | +137,340 |
 | IQ3_S | 0 | xhigh | +1.44 | +18.16 | -3.33 | +16.29 | +166,957 |
@@ -135,6 +136,7 @@ For the first request, each pair starts with an identical prompt. Follow-up requ
 | IQ3_XXS | 100 | low | 2,041 | 1.30 | 3.33 | 0.59 | 2.37 |
 | IQ3_XXS | 100 | medium | 2,015 | 1.32 | 3.35 | 0.62 | 4.43 |
 | IQ3_XXS | 100 | xhigh | 2,053 | 1.31 | 3.35 | 0.36 | 2.53 |
+| IQ3_XXS | 150 | low | 2,041 | 1.30 | 3.36 | 0.59 | 2.25 |
 | IQ3_S | 0 | low | 2,041 | 1.37 | 3.34 | 0.34 | 3.59 |
 | IQ3_S | 0 | medium | 2,015 | 1.29 | 3.33 | 0.60 | 2.32 |
 | IQ3_S | 0 | xhigh | 2,053 | 1.29 | 3.33 | 0.41 | 4.00 |
@@ -147,7 +149,7 @@ For the first request, each pair starts with an identical prompt. Follow-up requ
 
 ## Run configurations and hashes
 
-[Original 12 trials](queue.json) | [IQ2_S control](queue-iq2_s.json) | [IQ2_XS + NVFP4 (0)](queue-odp_step0.json) | [IQ2_XS + NVFP4 (50)](queue-odp_step50.json) | [IQ2_XS + NVFP4 (100)](queue-odp_step100.json) | [IQ2_XS + NVFP4 (150)](queue-odp_step150.json) | [IQ2_S + NVFP4 (0)](queue-odp_iq2_s_step0.json) | [IQ2_S + NVFP4 (50)](queue-odp_iq2_s_step50.json) | [IQ2_S + NVFP4 (100)](queue-odp_iq2_s_step100.json) | [IQ2_S + NVFP4 (150)](queue-odp_iq2_s_step150.json) | [IQ2_S + NVFP4 (200)](queue-odp_iq2_s.json) | [IQ3_XXS + NVFP4 (0)](queue-odp_iq3_xxs_step0.json) | [IQ3_XXS + NVFP4 (50)](queue-odp_iq3_xxs_step50.json) | [IQ3_XXS + NVFP4 (100)](queue-odp_iq3_xxs_step100.json) | [IQ3_S + NVFP4 (0)](queue-odp_iq3_s_step0.json) | [IQ3_S + NVFP4 (50)](queue-odp_iq3_s_step50.json) | [IQ3_S + NVFP4 (100)](queue-odp_iq3_s_step100.json)
+[Original 12 trials](queue.json) | [IQ2_S control](queue-iq2_s.json) | [IQ2_XS + NVFP4 (0)](queue-odp_step0.json) | [IQ2_XS + NVFP4 (50)](queue-odp_step50.json) | [IQ2_XS + NVFP4 (100)](queue-odp_step100.json) | [IQ2_XS + NVFP4 (150)](queue-odp_step150.json) | [IQ2_S + NVFP4 (0)](queue-odp_iq2_s_step0.json) | [IQ2_S + NVFP4 (50)](queue-odp_iq2_s_step50.json) | [IQ2_S + NVFP4 (100)](queue-odp_iq2_s_step100.json) | [IQ2_S + NVFP4 (150)](queue-odp_iq2_s_step150.json) | [IQ2_S + NVFP4 (200)](queue-odp_iq2_s.json) | [IQ3_XXS + NVFP4 (0)](queue-odp_iq3_xxs_step0.json) | [IQ3_XXS + NVFP4 (50)](queue-odp_iq3_xxs_step50.json) | [IQ3_XXS + NVFP4 (100)](queue-odp_iq3_xxs_step100.json) | [IQ3_XXS + NVFP4 (150)](queue-odp_iq3_xxs_step150.json) | [IQ3_S + NVFP4 (0)](queue-odp_iq3_s_step0.json) | [IQ3_S + NVFP4 (50)](queue-odp_iq3_s_step50.json) | [IQ3_S + NVFP4 (100)](queue-odp_iq3_s_step100.json)
 
 ## Interpreting the captures
 
