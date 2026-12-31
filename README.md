@@ -17,7 +17,7 @@ Updated 2026-12-31 07:49 UTC. Each of four rounds samples 6,400 rollouts and the
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
 | IQ3_XXS | training | 4-7 | 3/4 | 6,400/6,400 | 19,200/25,600 | 15,906 | 122/200 | 0.03409 |
-| IQ3_S | sampling | 0-3 | 3/4 | 1,591/6,400 | 14,391/25,600 | 11,897 | 100/200 | 0.02675 |
+| IQ3_S | sampling | 0-3 | 3/4 | 1,598/6,400 | 14,398/25,600 | 11,904 | 100/200 | 0.02675 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
 <!-- refresh:end -->
@@ -101,7 +101,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_S + NVFP4 (50) | medium | finished | 37 | 80,842 | 201,079 | 36/36 | 1.78 | 20.88 | 2.72 | 25.52 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s_step50-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s_step50-medium.mp4) |
 | IQ3_S + NVFP4 (50) | xhigh | finished | 44 | 130,680 | 281,610 | 43/43 | 1.98 | 30.20 | 1.61 | 33.87 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s_step50-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s_step50-xhigh.mp4) |
 | IQ3_S + NVFP4 (100) | low | finished | 22 | 57,389 | 78,853 | 21/21 | 1.19 | 8.05 | 8.76 | 18.10 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s_step100-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s_step100-low.mp4) |
-| IQ3_S + NVFP4 (100) | medium | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (100) | medium | in flight | 1 | 2,015 | 0 | - | - | - | 0.00 | 0.96 | - |
 | IQ3_S + NVFP4 (100) | xhigh | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S + NVFP4 (150) | low | pending | - | - | - | - | - | - | - | - | - |
 | IQ3_S + NVFP4 (150) | medium | pending | - | - | - | - | - | - | - | - | - |
