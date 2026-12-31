@@ -120,7 +120,7 @@ The optional `--resume` switch uses the verified, relocated binary. The original
 
 The comparison uses the [78-task selection](tasks-refresh.txt) in both arms of each run, one attempt per task with stock Harbor Terminus-2. The four decoders are IQ2_XS, IQ2_S, IQ3_XXS and IQ3_S from [GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/tree/b00a77081c17303af762b6166ebfe0f07d0bfc90). Each comparison uses its own step-200 NVFP4 prefiller. The task list SHA-256 is `baafa5246810f9b596dd04030fb1518dc532d2bcc7bd8cb99fe7260a619c4472`. This is a subset of Terminal-Bench 2.1.
 
-The control runs one GPU for all tokens. The pair runs a separate producer and consumer on two GPUs using vLLM's NixlConnector, following the [disaggregated serving example](https://github.com/IST-DASLab/disaggregated-quantization). Each arm runs six concurrent trials, eight server slots, 8,192 batched tokens and an 80 GiB KV budget per GPU. Both arms use a 131,072-token context and up to 32,768 generated tokens per call, xhigh thinking with preserved reasoning, temperature 1, top-p 0.95, top-k 20 and seed 20261024. Harbor task time limits remain active. Prefix caching, speculation and agent summarization are disabled. Wall times reflect different GPU counts and full-prompt recomputation.
+The control runs one GPU for all tokens. The pair runs a separate producer and consumer on two GPUs using vLLM's NixlConnector, following the [disaggregated serving example](https://github.com/IST-DASLab/disaggregated-quantization). Each decoder uses up to six concurrent trials in the sweep, eight server slots, 8,192 batched tokens and an 80 GiB KV budget per GPU. Both arms use a 131,072-token context and up to 32,768 generated tokens per call, xhigh thinking with preserved reasoning, temperature 1, top-p 0.95, top-k 20 and seed 20261024. Harbor task time limits remain active. Prefix caching, speculation and agent summarization are disabled. Wall times reflect different GPU counts and full-prompt recomputation.
 
 ### Numerical scope
 
@@ -164,3 +164,24 @@ watch -n 30 "$HARBOR_PYTHON report.py $work/comparison/eval"
 ```
 
 The report shows passes against the planned denominator, timeouts and unscored trials separately. The paired comparison includes only scored results with matching task checksums.
+
+### Eight-GPU Terminal-Bench sweep
+
+Each format gets two GPUs. In the control phase two independent decoders run [disjoint sets of 39 tasks](shards.json). This partition balances historical durations using no answer or reward data. The other phase runs all 78 tasks through one NIXL producer and one consumer. Two configurations start in each mode. Each GPU pair switches modes independently, so a long task delays only its own pair. Every task has one attempt per arm and decoder, for 624 trials.
+
+The launcher first measures four, six and eight clients on IQ2_XS with synthetic prompts of about 3,600 tokens and 256 generated tokens. These requests are excluded from the scored run. It chooses the smallest batch attaining 90% of the best harmonic mean throughput across both routes, subject to the supplied concurrency ceiling. Each decoder uses the same limit. The sweep reserves headroom on the Docker volume by delaying new environment starts whenever free space on the root filesystem drops below the specified threshold. Existing agents keep running. This check occurs before setup and agent timers. Use a host where Docker stores its writable layers on the root filesystem.
+
+Create a private JSON file with keys `IQ2_XS`, `IQ2_S`, `IQ3_XXS` and `IQ3_S`. Each value is an object containing `decoder` and `stage`, the absolute paths used by the single-comparison command. Use the same environment variables and compiled Q8_1 library as above.
+
+```bash
+export GPUS=0,1,2,3,4,5,6,7
+"$HARBOR_PYTHON" -m unittest test_sweep_vllm
+"$HARBOR_PYTHON" sweep_vllm.py --models "$work/models.json" --q8 "$work/q8_1.so" \
+    --out "$work/sweep" --max-parallel 6 --reserve-gib 8
+```
+
+The probe writes `IQ2_XS/probe/eval/probe.json`. Each format has a `comparison.txt` after both phases finish. To inspect the two control shards and paired results once their plans exist, run the command below. Reusing the output directory skips completed jobs. The launcher stops on an incomplete directory so the operator can inspect the records before deciding how to resume.
+
+```bash
+"$HARBOR_PYTHON" report.py "$work/sweep/IQ3_S"/{decoder0,decoder1,nixl}/eval
+```

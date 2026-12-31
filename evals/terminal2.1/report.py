@@ -1,4 +1,4 @@
-"""Compare stock Harbor trial results against the tasks in a llama.cpp run plan."""
+"""Compare stock Harbor trial results against the tasks in one or more run plans."""
 
 import argparse
 import json
@@ -108,11 +108,21 @@ def compare(decoder, other, label="RAM"):
         print(f"Median paired agent seconds ({label} - decoder)  {median(delta):+.2f}, n={len(timed)}")
 
 
+def merge(roots):
+    combined = defaultdict(dict)
+    for root in roots:
+        for mode, rows in load(root).items():
+            if combined[mode].keys() & rows.keys():
+                raise ValueError(f"Duplicate {mode} tasks in {root}")
+            combined[mode].update(rows)
+    return combined
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", type=Path)
+    parser.add_argument("out", type=Path, nargs="+")
     args = parser.parse_args()
-    modes = load(args.out)
+    modes = merge(args.out)
     print("Token totals include cached tokens in input. Timings and usage include failures when recorded.")
     for mode, rows in modes.items():
         report(mode, rows)
