@@ -19,7 +19,7 @@ Updated 2026-12-31 12:33 UTC. Each of four rounds samples 6,400 rollouts and the
 | IQ3_XXS | training | 4-7 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,270 | 160/200 | 0.03389 |
 | IQ3_S | training | 0-3 | 3/4 | 6,400/6,400 | 19,200/25,600 | 15,889 | 147/200 | 0.02539 |
 
-Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
+Pagoda runs on a separate RTX 5090 as each checkpoint becomes available.
 <!-- refresh:end -->
 
 The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) needed five manual interrupts of infinite loops in generated tools. Its 20.30 minutes include 4.47 minutes in those calls.
@@ -136,18 +136,5 @@ Each caption shows elapsed task time. The table links to the original 1280 by 72
 <!-- tb21:start -->
 ## Terminal-Bench 2.1 with vLLM and NIXL
 
-The [78-task subset](evals/terminal2.1/tasks-refresh.txt) has one attempt per task and configuration. Each pair uses the step-200 prefiller. The [eight-GPU sweep](evals/terminal2.1/#eight-gpu-terminal-bench-sweep) evaluates the same tasks on both arms.
-
-Queued after training.
-
-| Qwen3.8-27B | Finished | Scored | Passed | Timeouts | Paired wins | Paired losses |
-|---|---:|---:|---:|---:|---:|---:|
-| IQ2_XS | 0/78 | 0 | - | - | - | - |
-| IQ2_XS + NVFP4 | 0/78 | 0 | - | - | - | - |
-| IQ2_S | 0/78 | 0 | - | - | - | - |
-| IQ2_S + NVFP4 | 0/78 | 0 | - | - | - | - |
-| IQ3_XXS | 0/78 | 0 | - | - | - | - |
-| IQ3_XXS + NVFP4 | 0/78 | 0 | - | - | - | - |
-| IQ3_S | 0/78 | 0 | - | - | - | - |
-| IQ3_S + NVFP4 | 0/78 | 0 | - | - | - | - |
+The [eight-GPU comparison](evals/terminal2.1/#eight-gpu-terminal-bench-sweep) was cancelled before scoring. The pilot is excluded from results.
 <!-- tb21:end -->

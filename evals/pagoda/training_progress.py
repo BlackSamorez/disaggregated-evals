@@ -105,7 +105,7 @@ def update(path, campaign, iq2_xs):
         "|---|---|---|---:|---:|---:|---:|---:|---:|",
         *rows,
         "",
-        "Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.",
+        "Pagoda runs on a separate RTX 5090 as each checkpoint becomes available.",
         END,
     ]
     text = path.read_text()
