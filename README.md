@@ -10,7 +10,7 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- refresh:start -->
 ## NVFP4 refresh training
 
-Updated 2026-12-31 19:05 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
+Updated 2026-12-31 19:18 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
 | Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -27,7 +27,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**71/72 runs complete** as of 2026-12-31 19:05 UTC. Each run has a 132,000-token context limit and no time limit.
+**71/72 runs complete** as of 2026-12-31 19:18 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -108,7 +108,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_S + NVFP4 (150) | xhigh | finished | 29 | 69,496 | 188,913 | 28/28 | 1.32 | 19.70 | 2.51 | 23.60 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s_step150-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s_step150-xhigh.mp4) |
 | IQ3_S + NVFP4 (200) | low | finished | 23 | 60,929 | 47,346 | 22/22 | 1.32 | 4.88 | 3.75 | 10.04 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s-low.mp4) |
 | IQ3_S + NVFP4 (200) | medium | finished | 13 | 46,435 | 36,674 | 12/12 | 0.88 | 3.66 | 4.53 | 9.12 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_s-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_s-medium.mp4) |
-| IQ3_S + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_S + NVFP4 (200) | xhigh | in flight | 30 | 71,412 | 95,689 | 28/28 | 1.41 | 10.02 | 3.05 | 14.81 | - |
 
 Metrics for completed runs in CSV format  [summary](results/pagoda-mtp2-ctx1/summary.csv) | [turns](results/pagoda-mtp2-ctx1/turns.csv) | [pairs](results/pagoda-mtp2-ctx1/pairs.csv)
 
