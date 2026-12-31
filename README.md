@@ -10,14 +10,14 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- refresh:start -->
 ## NVFP4 refresh training
 
-Updated 2026-12-31 08:33 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
+Updated 2026-12-31 08:48 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
 | Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
-| IQ3_XXS | training | 4-7 | 3/4 | 6,400/6,400 | 19,200/25,600 | 15,906 | 133/200 | 0.03085 |
-| IQ3_S | sampling | 0-3 | 3/4 | 4,616/6,400 | 17,416/25,600 | 14,413 | 100/200 | 0.02675 |
+| IQ3_XXS | training | 4-7 | 3/4 | 6,400/6,400 | 19,200/25,600 | 15,906 | 136/200 | 0.03487 |
+| IQ3_S | sampling | 0-3 | 3/4 | 5,671/6,400 | 18,471/25,600 | 15,293 | 100/200 | 0.02675 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
 <!-- refresh:end -->
@@ -27,7 +27,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**60/72 runs complete** as of 2026-12-31 08:33 UTC. Each run has a 132,000-token context limit and no time limit.
+**60/72 runs complete** as of 2026-12-31 08:48 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
