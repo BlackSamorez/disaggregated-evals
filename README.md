@@ -10,14 +10,14 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- refresh:start -->
 ## NVFP4 refresh training
 
-Updated 2026-12-31 14:03 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
+Updated 2026-12-31 14:18 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
 | Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
-| IQ3_XXS | training | 4-7 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,270 | 181/200 | 0.04386 |
-| IQ3_S | sampling | 0-3 | 4/4 | 4,246/6,400 | 23,446/25,600 | 19,488 | 150/200 | 0.02467 |
+| IQ3_XXS | training | 4-7 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,270 | 184/200 | 0.03001 |
+| IQ3_S | sampling | 0-3 | 4/4 | 5,210/6,400 | 24,410/25,600 | 20,271 | 150/200 | 0.02467 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available.
 <!-- refresh:end -->
@@ -27,7 +27,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**66/72 runs complete** as of 2026-12-31 14:03 UTC. Each run has a 132,000-token context limit and no time limit.
+**66/72 runs complete** as of 2026-12-31 14:18 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
