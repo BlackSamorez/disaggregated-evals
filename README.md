@@ -10,14 +10,14 @@ Keep server builds and model weights outside Git. Store private run metadata, tr
 <!-- refresh:start -->
 ## NVFP4 refresh training
 
-Updated 2026-12-31 16:05 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
+Updated 2026-12-31 16:18 UTC. Each of four rounds samples 6,400 rollouts and then runs 50 optimizer steps. Completed rollouts exclude failed attempts. Last loss is the loss at the latest completed optimizer step.
 
 | Decoder | Phase | B200 GPUs | Round | Round attempts | Total attempts | Completed rollouts | Steps | Last loss |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
 | IQ3_XXS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,270 | 200/200 | 0.03287 |
-| IQ3_S | training | 0-3 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,259 | 167/200 | 0.02275 |
+| IQ3_S | training | 0-3 | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,259 | 171/200 | 0.02235 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available.
 <!-- refresh:end -->
@@ -27,7 +27,7 @@ The [IQ2_S xhigh control](results/pagoda-mtp2-ctx1/#interpreting-the-captures) n
 <!-- pagoda:start -->
 ## Pagoda on RTX 5090
 
-**68/72 runs complete** as of 2026-12-31 16:05 UTC. Each run has a 132,000-token context limit and no time limit.
+**68/72 runs complete** as of 2026-12-31 16:18 UTC. Each run has a 132,000-token context limit and no time limit.
 
 Numbers in parentheses are decoder-specific optimizer updates. Step 0 uses the actual starting projections from the earlier IQ2_XXS refresh. Step 200 is the final export.
 
@@ -90,7 +90,7 @@ All times are in **minutes**. Prefill and decode cover completed responses. Tool
 | IQ3_XXS + NVFP4 (150) | xhigh | finished | 51 | 129,643 | 144,985 | 50/50 | 2.61 | 15.21 | 9.55 | 27.68 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step150-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs_step150-xhigh.mp4) |
 | IQ3_XXS + NVFP4 (200) | low | finished | 10 | 46,086 | 38,439 | 9/9 | 0.70 | 3.64 | 1.57 | 5.95 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs-low.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs-low.mp4) |
 | IQ3_XXS + NVFP4 (200) | medium | finished | 45 | 50,858 | 31,085 | 44/44 | 1.97 | 2.97 | 2.21 | 7.30 | [Final](results/pagoda-mtp2-ctx1/odp_iq3_xxs-medium.png) / [MP4](results/pagoda-mtp2-ctx1/odp_iq3_xxs-medium.mp4) |
-| IQ3_XXS + NVFP4 (200) | xhigh | pending | - | - | - | - | - | - | - | - | - |
+| IQ3_XXS + NVFP4 (200) | xhigh | in flight | 38 | 83,518 | 93,652 | 36/36 | 1.59 | 9.25 | 3.59 | 14.58 | - |
 | IQ3_S | low | finished | 19 | 67,270 | 56,716 | 18/18 | 0.28 | 5.97 | 3.88 | 10.20 | [Final](results/pagoda-mtp2-ctx1/iq3_s-low.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-low.mp4) |
 | IQ3_S | medium | finished | 14 | 26,347 | 16,676 | 13/13 | 0.10 | 1.67 | 2.85 | 4.67 | [Final](results/pagoda-mtp2-ctx1/iq3_s-medium.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-medium.mp4) |
 | IQ3_S | xhigh | finished | 24 | 76,430 | 64,946 | 23/23 | 0.32 | 6.88 | 5.39 | 12.71 | [Final](results/pagoda-mtp2-ctx1/iq3_s-xhigh.png) / [MP4](results/pagoda-mtp2-ctx1/iq3_s-xhigh.mp4) |
