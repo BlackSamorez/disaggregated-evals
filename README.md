@@ -16,7 +16,7 @@ Updated 2026-12-31 11:03 UTC. Each of four rounds samples 6,400 rollouts and the
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | IQ2_XS | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,063 | 200/200 | 0.05188 |
 | IQ2_S | export verified | - | 4/4 | 6,400/6,400 | 25,600/25,600 | 21,072 | 200/200 | 0.05151 |
-| IQ3_XXS | sampling | 4-7 | 4/4 | 4,052/6,400 | 23,252/25,600 | 19,341 | 150/200 | 0.04075 |
+| IQ3_XXS | sampling | 4-7 | 4/4 | 4,062/6,400 | 23,262/25,600 | 19,349 | 150/200 | 0.04075 |
 | IQ3_S | training | 0-3 | 3/4 | 6,400/6,400 | 19,200/25,600 | 15,889 | 126/200 | 0.02405 |
 
 Pagoda runs on a separate RTX 5090 as each checkpoint becomes available. The [vLLM and NIXL Terminal-Bench comparison](evals/terminal2.1/#gsq-rco-refresh-with-vllm-and-nixl) uses the four final exports after training.
